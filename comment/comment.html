@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comment</title>
+<meta name="claude:search" content="Comment is an offline review app in one HTML file. Drop in an HTML page, a Markdown file or an HTML slide deck, select text or pin a spot to comment, suggest changes or ask questions, edit the text directly, keep versions and compare them, present the deck, then share one file with the comments inside or a brief for an AI agent. Like PDF markup or Google Docs comments, with no server.">
+<style>
+:root{--paper:#fbfaf7;--wash:#eaf3fc;--field:#f2f6fa;--card:#fff;--ink:#141a29;--ink-2:#39404d;--ink-3:#626a75;--ink-4:#8a9bb0;
+--accent:#0451b7;--accent-soft:#80b3e5;--focal:#07123b;--rust:#b65022;--rust-tint:#f6e9e1;--rule:#dddad4;--green:#017160;--green-tint:#e3f1ee;
+--serif:"Shippori Mincho B1",Georgia,"Times New Roman",serif;--sans:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;
+--shadow-pop:0 2px 4px rgba(7,18,59,.08),0 24px 48px -16px rgba(7,18,59,.32);--r:9px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.5 var(--sans);color:var(--ink-2);background:var(--paper);display:flex;flex-direction:column;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--rule);background:var(--card);border-radius:var(--r);padding:6px 11px;min-height:34px;white-space:nowrap}
+button:hover{border-color:var(--ink-4)}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.ghost{border-color:transparent;background:transparent}
+button[aria-pressed=true]{background:var(--wash);border-color:var(--accent-soft);color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+kbd{font:11px var(--sans);border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--ink-3)}
+/* bar */
+header{position:relative;z-index:20;display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:52px;border-bottom:1px solid var(--rule);background:rgba(251,250,247,.92);backdrop-filter:blur(14px);min-width:0}
+.brand{font-family:var(--serif);font-size:18px;color:var(--focal);white-space:nowrap}
+.brand b{display:inline-block;width:10px;height:10px;border-radius:50% 50% 50% 2px;background:var(--rust);margin-right:7px;vertical-align:1px}
+#docTitle{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-3)}
+#docTitle strong{color:var(--ink);font-weight:600}
+.vchip{font-size:12px;border:1px solid var(--rule);border-radius:999px;padding:1px 8px;margin-left:6px;cursor:pointer;background:var(--card)}
+#who{border-radius:999px;display:flex;align-items:center;gap:6px}
+#who i{width:22px;height:22px;border-radius:50%;background:var(--focal);color:#fff;font:600 11px/22px var(--sans);text-align:center;font-style:normal}
+#who.unset{border-style:dashed;color:var(--accent)}
+select{border:1px solid var(--rule);border-radius:var(--r);background:var(--card);padding:6px 8px;min-height:34px}
+.pop{position:absolute;right:0;top:42px;background:var(--card);border:1px solid var(--rule);border-radius:12px;box-shadow:var(--shadow-pop);padding:6px;min-width:290px;z-index:30;display:none}
+.pop.open{display:block}
+.rel{position:relative}
+.pop button{display:block;width:100%;text-align:left;border:0;border-radius:7px;padding:8px 10px;white-space:normal}
+.pop button:hover{background:var(--field)}
+.pop small{display:block;color:var(--ink-3);font-size:12px}
+.pop hr{border:0;border-top:1px solid var(--rule);margin:5px 0}
+#namePop{padding:12px;min-width:260px}
+#namePop label{display:block;font-size:12px;color:var(--ink-3);margin-bottom:6px}
+#namePop input{width:100%;border:1px solid var(--rule);border-radius:8px;padding:8px;font-size:16px}
+#namePop .row{display:flex;justify-content:flex-end;margin-top:8px}
+/* edit bar */
+#editbar{display:none;align-items:center;gap:4px;padding:6px 14px;border-bottom:1px solid var(--rule);background:var(--wash);flex-wrap:wrap}
+body.editing #editbar{display:flex}
+#editbar button{min-height:30px;padding:3px 9px}
+#editbar .sep{width:1px;height:20px;background:var(--accent-soft);margin:0 4px}
+#editbar span{font-size:12.5px;color:var(--accent);margin-right:6px}
+#editbar .sp{flex:1}
+/* main */
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0;flex:1}
+#stage{position:relative;min-height:0;background:#eef0f3;display:grid;grid-template-rows:auto 1fr}
+#frame{width:100%;height:100%;border:0;display:none;background:#fff;grid-row:2}
+body.loaded #frame{display:block}
+body.loaded #empty{display:none}
+#empty{grid-row:2;display:grid;place-items:center;padding:24px;overflow:auto}
+.drop{max-width:560px;text-align:center;border:1.5px dashed var(--ink-4);border-radius:18px;padding:40px 32px;background:var(--card)}
+.drop h1{font-family:var(--serif);font-weight:500;color:var(--focal);font-size:28px;line-height:1.2;margin:0 0 10px}
+.drop p{margin:0 0 18px;color:var(--ink-3)}
+.drop .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.drop ul{text-align:left;color:var(--ink-3);font-size:13px;margin:22px 0 0;padding-left:18px}
+body.dragging #stage{outline:3px solid var(--accent);outline-offset:-3px}
+#pinCatch{position:absolute;inset:0;z-index:5;display:none;cursor:crosshair;background:rgba(182,80,34,.06);box-shadow:inset 0 0 0 3px var(--rust)}
+#pinCatch span{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--rust);color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;pointer-events:none;white-space:nowrap}
+body.pin #pinCatch{display:block}
+#banner{display:none;grid-row:1;padding:7px 14px;font-size:13px;background:var(--focal);color:#fff;align-items:center;gap:10px}
+#banner.on{display:flex}
+#banner button{min-height:26px;padding:2px 10px;font-size:12px;background:transparent;color:#fff;border-color:#2a3f78}
+#banner .sp{flex:1}
+/* present */
+#presentBar{display:none;position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(7,18,59,.86);color:#fff;border-radius:999px;padding:5px 8px;gap:6px;align-items:center;font-size:13px;opacity:.25;transition:opacity .24s}
+#presentBar:hover{opacity:1}
+#presentBar button{background:transparent;border:0;color:#fff;min-height:30px;padding:2px 10px}
+body.presenting header,body.presenting #editbar,body.presenting aside{display:none}
+body.presenting main{grid-template-columns:1fr}
+body.presenting #stage{background:#040923}
+body.presenting #presentBar{display:flex}
+/* panel */
+aside{border-left:1px solid var(--rule);background:var(--card);display:grid;grid-template-rows:auto auto 1fr auto;min-height:0}
+.tabs{display:flex;gap:16px;padding:0 16px;border-bottom:1px solid var(--rule)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;padding:12px 0 10px;color:var(--ink-3)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.count{font-size:11px;background:var(--field);border-radius:999px;padding:1px 7px;margin-left:4px;color:var(--ink-3)}
+.tools{display:flex;gap:6px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--rule);font-size:12px;color:var(--ink-3);min-height:47px}
+.tools .sp{flex:1}
+#list{overflow:auto;padding:10px 12px 24px;display:flex;flex-direction:column;gap:8px}
+.hint{color:var(--ink-3);font-size:13px;padding:14px 6px;line-height:1.7}
+.card{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--card);cursor:pointer;position:relative}
+.card:hover{border-color:var(--ink-4)}
+.card.active{border-color:var(--accent);box-shadow:0 0 0 3px var(--wash)}
+.card.resolved{opacity:.62}
+.card .top{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3)}
+.num{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50% 50% 50% 3px;background:var(--accent);color:#fff;font-size:11px;font-weight:600;padding:0 4px}
+.k-change .num{background:var(--rust)}.k-question .num{background:var(--focal)}.k-good .num{background:var(--green)}
+.tag{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.where{font-size:12px;color:var(--ink-3);margin:4px 0 0}
+.quote{border-left:2px solid var(--accent-soft);padding-left:8px;margin:6px 0;color:var(--ink-3);font-size:12.5px;max-height:3.2em;overflow:hidden}
+.body{color:var(--ink);white-space:pre-wrap;word-wrap:break-word}
+.sugg{margin:6px 0;font-size:13px}
+del{background:var(--rust-tint);color:var(--rust);text-decoration-thickness:1px}
+ins{background:var(--green-tint);color:var(--green);text-decoration:none}
+.badge{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;margin:6px 4px 0 0;border:1px solid var(--rule);color:var(--ink-3)}
+.badge.changed{border-color:var(--accent-soft);color:var(--accent);background:var(--wash)}
+.badge.orphan{border-color:var(--rust);color:var(--rust)}
+.badge.agent{border-color:var(--green);color:var(--green);background:var(--green-tint)}
+.reply{border-top:1px solid var(--rule);margin-top:8px;padding-top:6px;font-size:13px}
+.reply b{font-weight:600;color:var(--ink)}
+.acts{display:flex;gap:4px;margin-top:8px}
+.acts button{min-height:28px;padding:3px 9px;font-size:12px}
+.acts input{flex:1;min-width:0;border:1px solid var(--rule);border-radius:7px;padding:3px 8px;font-size:12.5px}
+.row-i{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--field);cursor:pointer}
+.row-i:hover{background:var(--field)}
+.row-i .n{font-family:var(--serif);color:var(--ink-4);text-align:right}
+.row-i .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.row-i .t small{color:var(--ink-3);margin-left:6px}
+.row-i .t .sub{display:block;font-size:12px;color:var(--ink-3);white-space:normal}
+.marks{display:flex;gap:3px}
+.marks button{min-height:26px;padding:0 8px;font-size:12px;border-radius:6px}
+.marks button.on-ok{background:var(--green-tint);border-color:var(--green);color:var(--green)}
+.marks button.on-fix{background:var(--rust-tint);border-color:var(--rust);color:var(--rust)}
+.ver.cur .n{color:var(--accent);font-weight:600}
+.chg{border:1px solid var(--rule);border-radius:10px;padding:8px 10px;cursor:pointer;font-size:13px;color:var(--ink)}
+.chg:hover{border-color:var(--ink-4)}
+.chg .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600;color:var(--accent)}
+.chg .k.removed{color:var(--rust)}.chg .k.added{color:var(--green)}
+footer{border-top:1px solid var(--rule);padding:10px 16px;font-size:12px;color:var(--ink-3);display:flex;gap:10px;align-items:center}
+.prog{flex:1;height:6px;border-radius:3px;background:var(--field);overflow:hidden;display:flex}
+.prog i{display:block;height:100%}
+/* floating */
+#bubble{position:fixed;z-index:40;display:none;background:var(--focal);color:#fff;border:0;border-radius:999px;padding:5px 12px;min-height:30px;box-shadow:var(--shadow-pop);font-size:13px}
+#composer{position:fixed;z-index:50;width:340px;max-width:calc(100vw - 16px);background:rgba(255,255,255,.98);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow-pop);padding:12px;display:none}
+#composer .kinds{display:flex;gap:4px;margin-bottom:8px}
+#composer .kinds button{flex:1;min-height:30px;padding:3px 6px;font-size:12.5px}
+#composer textarea,#composer input{width:100%;border:1px solid var(--rule);border-radius:8px;padding:8px;resize:vertical;background:#fff}
+#composer textarea{min-height:76px}
+#composer .q{font-size:12.5px;color:var(--ink-3);border-left:2px solid var(--accent-soft);padding-left:8px;margin-bottom:8px;max-height:4.5em;overflow:hidden}
+#composer .row{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;align-items:center}
+#composer .as{flex:1;font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:4px;min-width:0}
+#composer .as input{border:0;border-bottom:1px dashed var(--ink-4);border-radius:0;padding:2px 0;width:auto;flex:1;min-width:0;font-size:13px;color:var(--ink);background:transparent}
+#replaceRow{margin-top:6px;display:none}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--focal);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;opacity:0;transition:opacity .24s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+dialog{border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow-pop);padding:18px;width:min(760px,94vw)}
+dialog::backdrop{background:rgba(7,18,59,.25)}
+dialog h2{font-family:var(--serif);font-weight:500;color:var(--focal);margin:0 0 8px;font-size:20px}
+dialog p{margin:0 0 8px;color:var(--ink-3);font-size:13px}
+dialog textarea{width:100%;height:56vh;font:12.5px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:10px;padding:10px}
+dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:860px){
+  header{flex-wrap:wrap;padding:8px 10px;gap:6px}
+  #docTitle{order:9;flex-basis:100%}
+  main{grid-template-columns:1fr;grid-template-rows:58vh 1fr}
+  aside{border-left:0;border-top:1px solid var(--rule)}
+  .hide-sm{display:none}
+  button{min-height:40px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b></b>Comment</div>
+  <div id="docTitle">Nothing open</div>
+  <select id="verdict" title="Overall verdict" disabled>
+    <option value="">Verdict…</option>
+    <option value="approve">Approve</option>
+    <option value="changes">Approve with changes</option>
+    <option value="rework">Needs rework</option>
+  </select>
+  <div class="rel">
+    <button id="who" title="Your name on comments and edits"><i>?</i><span>Add your name</span></button>
+    <div class="pop" id="namePop"><label for="nameIn">Your name, shown on every comment, reply and edit</label><input id="nameIn" maxlength="40" placeholder="e.g. Nick" autocomplete="name"><div class="row"><button class="primary" id="nameOk">Done</button></div></div>
+  </div>
+  <button id="pinBtn" aria-pressed="false" title="Pin a comment anywhere (P)" disabled>Pin</button>
+  <button id="editBtn" aria-pressed="false" title="Edit the text directly (E)" disabled>Edit</button>
+  <button id="presentBtn" title="Present (F)" disabled>Present</button>
+  <button id="openBtn" class="hide-sm">Open</button>
+  <div class="rel">
+    <button id="shareBtn" class="primary" disabled>Share ▾</button>
+    <div class="pop" id="shareMenu">
+      <button data-act="room">Save comment file<small>One .html with the document, its versions and every comment. Send it; they open it, comment, send it back.</small></button>
+      <button data-act="agent">Brief for the agent<small>Markdown: each comment, where it is, what to change, plus your direct edits.</small></button>
+      <button data-act="doc">Download the document<small>The latest version as plain .html or .md, edits included, no comments.</small></button>
+      <hr>
+      <button data-act="merge">Merge someone's comments…<small>Fold their comment file or JSON into yours.</small></button>
+      <button data-act="json">Download comments (JSON)</button>
+      <button data-act="open">Open another file…</button>
+      <button data-act="clear">Clear comments on this document</button>
+    </div>
+  </div>
+</header>
+<div id="editbar">
+  <span>Editing</span>
+  <button data-cmd="bold" title="Bold"><b>B</b></button><button data-cmd="italic" title="Italic"><i>I</i></button><button data-cmd="underline" title="Underline"><u>U</u></button>
+  <i class="sep"></i>
+  <button data-block="h2" title="Heading">H</button><button data-block="p" title="Paragraph">¶</button><button data-cmd="insertUnorderedList" title="Bullets">• List</button><button data-cmd="insertOrderedList" title="Numbers">1. List</button>
+  <i class="sep"></i>
+  <button data-cmd="undo" title="Undo">↶</button><button data-cmd="redo" title="Redo">↷</button>
+  <button id="srcBtn" title="Edit the Markdown or HTML source">Source</button>
+  <span class="sp"></span>
+  <button id="editCancel">Discard</button><button class="primary" id="editSave">Save as new version</button>
+</div>
+<main>
+  <section id="stage">
+    <div id="banner"><span id="bannerText"></span><span class="sp"></span><button id="bannerBtn">Done</button></div>
+    <div id="empty">
+      <div class="drop">
+        <h1>Drop a document to comment on it</h1>
+        <p>HTML pages, Markdown, HTML slide decks, or a comment file someone sent you. Everything stays in this browser: no server, no account.</p>
+        <div class="row">
+          <button class="primary" id="openBtn2">Open a file</button>
+          <button id="sampleBtn">Try the sample deck</button>
+        </div>
+        <ul>
+          <li>Select text to comment, suggest a change or ask a question. <kbd>P</kbd> pins a comment anywhere.</li>
+          <li><kbd>E</kbd> edits the text in place. Every save is a version you can compare or restore.</li>
+          <li>Mark each slide or section ✓ or ✗, set a verdict, and <kbd>F</kbd> presents.</li>
+          <li>Share saves one file with everything inside, or a brief your agent can act on. You can also paste HTML or Markdown here.</li>
+        </ul>
+      </div>
+    </div>
+    <iframe id="frame" title="Document" sandbox="allow-same-origin"></iframe>
+    <div id="pinCatch"><span>Click where the comment goes · Esc to cancel</span></div>
+    <div id="presentBar"><button id="pPrev" title="Previous">‹</button><span id="pCount"></span><button id="pNext" title="Next">›</button><button id="pExit" title="Exit (Esc)">Exit</button></div>
+  </section>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="notes" aria-selected="true">Comments<span class="count" id="nCount">0</span></button>
+      <button role="tab" data-tab="outline" aria-selected="false"><span id="outlineName">Outline</span><span class="count" id="oCount">0</span></button>
+      <button role="tab" data-tab="versions" aria-selected="false">Versions<span class="count" id="vCount">0</span></button>
+    </div>
+    <div class="tools" id="tools">
+      <button class="ghost" id="fOpen" aria-pressed="true">Open</button>
+      <button class="ghost" id="fAll" aria-pressed="false">All</button>
+      <span class="sp"></span><span id="saved"></span>
+    </div>
+    <div id="list"><p class="hint">Open a document to start.</p></div>
+    <footer><span id="progLabel">0 of 0 marked</span><span class="prog" id="prog"></span></footer>
+  </aside>
+</main>
+<button id="bubble">+ Comment <kbd style="color:#b0d3f0;border-color:#2a3f78">C</kbd></button>
+<div id="composer" role="dialog" aria-label="New comment">
+  <div class="kinds" id="kinds">
+    <button data-k="note" aria-pressed="true">Comment</button>
+    <button data-k="change" aria-pressed="false">Change</button>
+    <button data-k="question" aria-pressed="false">Question</button>
+    <button data-k="good" aria-pressed="false">Keep</button>
+  </div>
+  <div class="q" id="cQuote"></div>
+  <div id="replaceRow"><input id="cReplace" placeholder="Replace with…"></div>
+  <textarea id="cBody" placeholder="What should change, and why?" style="margin-top:6px"></textarea>
+  <div class="row"><label class="as">as <input id="cName" maxlength="40" placeholder="your name"></label><button class="ghost" id="cCancel">Cancel</button><button class="primary" id="cSave">Save</button></div>
+</div>
+<dialog id="dlg"><h2 id="dlgTitle"></h2><p id="dlgSub"></p><textarea id="dlgText" spellcheck="false"></textarea><div class="row"><button id="dlgDl">Download</button><button id="dlgCopy">Copy</button><button id="dlgApply" class="primary">Save as new version</button><button id="dlgClose">Close</button></div></dialog>
+<input type="file" id="file" accept=".html,.htm,.md,.markdown,.txt,.json" hidden>
+<div id="toast"></div>
+<script type="application/json" id="cm-payload">null</script>
+<script>
+"use strict";
+{
+// Comment: one offline file. The document renders in a sandboxed iframe (its scripts never run).
+// Comments anchor to blocks (data-cm-id when the author gave one) plus a text quote. Edits and new
+// files become versions. Everything lives in localStorage, a saved comment file, or an export.
+const SELF = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const uid = p => p + Math.random().toString(36).slice(2, 8);
+const norm = s => (s || "").replace(/\s+/g, " ").trim();
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
+};
+const KINDS = { note: "Comment", change: "Change", question: "Question", good: "Keep" };
+const VERDICTS = { approve: "Approve", changes: "Approve with changes", rework: "Needs rework" };
+const BLOCKS = "h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,table,figure,img,svg,dt,dd,[data-cm-id],[data-rr-id],[data-edit]";
+const SLIDES = "[data-cm-slide],[data-rr-slide],section.slide,div.slide,.pv-slide";
+const ADDED = ["visible", "active", "is-visible", "in-view", "show"];
+const idAttr = el => el.getAttribute("data-cm-id") || el.getAttribute("data-rr-id");
+const metaOf = (p, n) => p.querySelector(`meta[name="cm-${n}"],meta[name="rr-${n}"]`)?.content || "";
+const FRAMED = (() => { try { return window.top !== window; } catch { return true; } })();
+
+const S = { doc: null, versions: [], comments: [], verdict: "", marks: {}, changelog: {}, active: null, pin: false, editing: false, presenting: false,
+  filter: "open", tab: "notes", units: [], draft: null, compare: null, deck: false };
+const F = $("#frame"); let D = null;
+
+/* ---------- your name ---------- */
+const me = () => norm(store.get("cm-name") || "") || "";
+const meOr = () => me() || "Reviewer";
+function setName(n) { n = norm(n).slice(0, 40); store.set("cm-name", n); showName(); }
+function showName() {
+  const n = me(), w = $("#who"); w.classList.toggle("unset", !n);
+  w.querySelector("i").textContent = n ? n.split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase() : "?";
+  w.querySelector("span").textContent = n || "Add your name"; $("#cName").value = n;
+}
+$("#who").onclick = e => { e.stopPropagation(); const p = $("#namePop"); p.classList.toggle("open"); $("#nameIn").value = me(); if (p.classList.contains("open")) $("#nameIn").focus(); };
+$("#nameOk").onclick = () => { setName($("#nameIn").value); $("#namePop").classList.remove("open"); toast(me() ? "Comments will show as " + me() : "Name cleared"); };
+$("#nameIn").onkeydown = e => { if (e.key === "Enter") $("#nameOk").click(); };
+showName();
+
+/* ---------- markdown in ---------- */
+function inline(s) {
+  return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>").replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img alt="$1" src="$2">')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>').replace(/ {2}$/, "<br>");
+}
+function md(src) {
+  const L = src.replace(/\r/g, "").split("\n"), out = []; let i = 0;
+  const para = []; const flush = () => { if (para.length) out.push(`<p>${inline(para.join(" "))}</p>`); para.length = 0; };
+  const LI = /^\s*([-*+]|\d+[.)])\s+/;
+  while (i < L.length) {
+    const l = L[i]; let m;
+    if (/^```/.test(l)) { flush(); const b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; out.push(`<pre><code>${esc(b.join("\n"))}</code></pre>`); continue; }
+    if ((m = l.match(/^(#{1,6})\s+(.*)/))) { flush(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); i++; continue; }
+    if (/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(l)) { flush(); out.push("<hr>"); i++; continue; }
+    if (/^>\s?/.test(l)) { flush(); const b = []; while (i < L.length && /^>\s?/.test(L[i])) b.push(L[i++].replace(/^>\s?/, "")); out.push(`<blockquote>${md(b.join("\n"))}</blockquote>`); continue; }
+    if (LI.test(l)) {
+      flush(); const ol = /^\s*\d/.test(l), items = [];
+      while (i < L.length && LI.test(L[i])) { let t = L[i++].replace(LI, ""); while (i < L.length && /^\s{2,}\S/.test(L[i]) && !LI.test(L[i])) t += " " + L[i++].trim(); items.push(`<li>${inline(t)}</li>`); }
+      out.push(ol ? `<ol>${items.join("")}</ol>` : `<ul>${items.join("")}</ul>`); continue;
+    }
+    if (/^\|.*\|\s*$/.test(l) && /^\|?\s*:?-{2,}/.test(L[i + 1] || "")) {
+      flush(); const row = r => r.trim().replace(/^\||\|$/g, "").split("|").map(c => inline(c.trim()));
+      const h = row(l); i += 2; const rows = []; while (i < L.length && /^\|/.test(L[i])) rows.push(row(L[i++]));
+      out.push(`<table><thead><tr>${h.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`); continue;
+    }
+    if (!l.trim()) { flush(); i++; continue; }
+    para.push(l.trim()); i++;
+  }
+  flush(); return out.join("\n");
+}
+function mdPage(src, name) {
+  const t = (src.match(/^#\s+(.+)/m) || [, name])[1];
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(t)}</title><style>
+body{font:17px/1.65 Georgia,serif;color:#141a29;max-width:42rem;margin:0 auto;padding:48px 24px 96px;background:#fff}
+h1,h2,h3{font-family:"Helvetica Neue",Arial,sans-serif;line-height:1.25;color:#07123b}h1{font-size:30px}h2{font-size:22px;margin-top:2em}
+code{background:#f2f6fa;padding:1px 4px;border-radius:3px;font-size:.9em}pre{background:#f2f6fa;padding:12px;border-radius:6px;overflow:auto}
+blockquote{border-left:3px solid #80b3e5;margin:0;padding-left:16px;color:#39404d}table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid #dddad4;padding:6px 8px;text-align:left}img{max-width:100%}a{color:#0451b7}</style></head><body>${md(src)}</body></html>`;
+}
+/* ---------- markdown out (for edits made on a Markdown file) ---------- */
+function htmlToMd(root) {
+  const inl = n => [...n.childNodes].map(c => {
+    if (c.nodeType === 3) return c.data.replace(/\s+/g, " ");
+    if (c.nodeType !== 1) return "";
+    const t = c.tagName, x = inl(c);
+    if (t === "STRONG" || t === "B") return x.trim() ? `**${x}**` : x;
+    if (t === "EM" || t === "I") return x.trim() ? `*${x}*` : x;
+    if (t === "CODE") return "`" + c.textContent + "`";
+    if (t === "A") return `[${x}](${c.getAttribute("href") || ""})`;
+    if (t === "IMG") return `![${c.getAttribute("alt") || ""}](${c.getAttribute("src") || ""})`;
+    if (t === "BR") return "  \n";
+    return x;
+  }).join("");
+  const out = [];
+  const block = (n, pre = "") => {
+    for (const c of n.children) {
+      const t = c.tagName;
+      if (/^H[1-6]$/.test(t)) out.push("#".repeat(+t[1]) + " " + inl(c).trim());
+      else if (t === "P" || t === "DIV") { if (c.querySelector("p,ul,ol,h1,h2,h3,table,pre,blockquote")) block(c, pre); else { const s = inl(c).trim(); if (s) out.push(pre + s); } }
+      else if (t === "UL" || t === "OL") out.push([...c.children].map((li, k) => pre + (t === "OL" ? `${k + 1}. ` : "- ") + inl(li).trim()).join("\n"));
+      else if (t === "BLOCKQUOTE") { const sub = htmlToMd(c); out.push(sub.split("\n").map(l => "> " + l).join("\n")); }
+      else if (t === "PRE") out.push("```\n" + c.textContent.replace(/\n$/, "") + "\n```");
+      else if (t === "HR") out.push("---");
+      else if (t === "TABLE") { const rows = [...c.rows].map(r => "| " + [...r.cells].map(x => inl(x).trim().replace(/\|/g, "\\|")).join(" | ") + " |"); if (rows.length) { rows.splice(1, 0, "|" + " --- |".repeat(c.rows[0].cells.length)); out.push(rows.join("\n")); } }
+      else if (t === "IMG") out.push(inl({ childNodes: [c] }));
+      else if (!["STYLE", "SCRIPT"].includes(t) && c.id !== "rr-layer") { const s = inl(c).trim(); if (s) out.push(s); }
+    }
+  };
+  block(root); return out.join("\n\n") + "\n";
+}
+
+/* ---------- word diff (ported from qWork lib/diff/words.ts) ---------- */
+function diffWords(before, after) {
+  if (before === after) return before ? [{ k: "same", t: before }] : [];
+  const tok = s => s.match(/[\p{L}\p{N}\p{M}_]+|\s+|[^\p{L}\p{N}\p{M}_\s]/gu) || [];
+  const a = tok(before), b = tok(after);
+  if (a.length > 3000 || b.length > 3000) return [{ k: "del", t: before }, { k: "ins", t: after }];
+  const w = b.length + 1, L = new Uint16Array((a.length + 1) * w);
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i * w + j] = a[i] === b[j] ? 1 + L[(i + 1) * w + j + 1] : Math.max(L[(i + 1) * w + j], L[i * w + j + 1]);
+  const r = [], add = (k, t) => { const l = r[r.length - 1]; if (l && l.k === k) l.t += t; else r.push({ k, t }); };
+  let i = 0, j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { add("same", a[i++]); j++; }
+    else if (i < a.length && (j === b.length || L[(i + 1) * w + j] >= L[i * w + j + 1])) add("del", a[i++]);
+    else add("ins", b[j++]);
+  }
+  return r;
+}
+const diffHtml = (a, b) => diffWords(a, b).map(x => x.k === "same" ? esc(x.t) : `<${x.k}>${esc(x.t)}</${x.k}>`).join("");
+
+/* ---------- ids: the same stamp runs on the live frame and on parsed versions ---------- */
+function stamp(doc) {
+  const all = [...doc.querySelectorAll(SLIDES)], slides = all.filter(s => !all.some(o => o !== s && o.contains(s)));
+  const deck = slides.length >= 2;
+  if (deck) slides.forEach((s, i) => { s.setAttribute("data-cm-bid", idAttr(s) || "slide-" + (i + 1)); s.setAttribute("data-cm-sn", i + 1); });
+  doc.body.setAttribute("data-cm-bid", "doc");
+  const seen = {};
+  doc.body.querySelectorAll(BLOCKS).forEach(el => {
+    const svg = el.closest("svg"); if (svg && svg !== el) return; if (el.hasAttribute("data-cm-bid")) return;
+    const sn = el.closest("[data-cm-sn]")?.getAttribute("data-cm-sn");
+    let id = idAttr(el) || (el.getAttribute("data-edit") ? (sn ? "s" + sn + "-" : "") + el.getAttribute("data-edit") : el.tagName.toLowerCase() + "-" + hash(norm(el.textContent) || el.outerHTML.slice(0, 300)));
+    if (seen[id]) id += "-" + (++seen[id]); else seen[id] = 1;
+    el.setAttribute("data-cm-bid", id);
+  });
+  return { deck, slides: deck ? slides : [] };
+}
+const htmlOf = v => v.fmt === "md" ? mdPage(v.source, S.doc?.name || "doc") : v.source;
+function blocksOf(v) {
+  const p = new DOMParser().parseFromString(htmlOf(v), "text/html"); $$("script,style", p).forEach(n => n.remove()); stamp(p);
+  return $$("[data-cm-bid]", p.body).filter(el => el.tagName !== "BODY" && !el.hasAttribute("data-cm-sn") && !el.querySelector("[data-cm-bid]"))
+    .map(el => ({ id: el.getAttribute("data-cm-bid"), tag: el.tagName, h: hash(el.innerHTML.replace(/ data-(?:cm|rr)-[\w-]+="[^"]*"/g, "")), text: norm(el.textContent) || (el.tagName === "IMG" ? "[image " + (el.getAttribute("alt") || el.getAttribute("src") || "").slice(0, 60) + "]" : "[" + el.tagName.toLowerCase() + "]") }));
+}
+// Blocks matched by id (LCS keeps order); unmatched neighbours with the same tag pair up as edits.
+function diffVersions(va, vb) {
+  const a = blocksOf(va), b = blocksOf(vb), n = a.length, m = b.length, w = m + 1, L = new Uint16Array((n + 1) * w);
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i * w + j] = a[i].id === b[j].id ? 1 + L[(i + 1) * w + j + 1] : Math.max(L[(i + 1) * w + j], L[i * w + j + 1]);
+  const out = []; let i = 0, j = 0, dels = [], inss = [];
+  const settle = () => {
+    while (dels.length && inss.length && dels[0].tag === inss[0].tag) { const x = dels.shift(), y = inss.shift(); if (x.text !== y.text || x.h !== y.h) out.push({ kind: "changed", id: y.id, before: x.text, after: y.text }); }
+    dels.forEach(x => out.push({ kind: "removed", id: x.id, before: x.text })); inss.forEach(y => out.push({ kind: "added", id: y.id, after: y.text })); dels = []; inss = [];
+  };
+  while (i < n || j < m) {
+    if (i < n && j < m && a[i].id === b[j].id) { settle(); if (a[i].text !== b[j].text || a[i].h !== b[j].h) out.push({ kind: "changed", id: b[j].id, before: a[i].text, after: b[j].text }); i++; j++; }
+    else if (i < n && (j === m || L[(i + 1) * w + j] >= L[i * w + j + 1])) dels.push(a[i++]);
+    else inss.push(b[j++]);
+  }
+  settle(); return out;
+}
+
+/* ---------- open ---------- */
+function payloadOf(text) {
+  const m = text.match(/<script type="application\/json" id="(?:cm|rr)-payload">([\s\S]*?)<\/script>/);
+  if (!m) return null; try { return JSON.parse(m[1]); } catch { return null; }
+}
+function ingest(text, name = "pasted") {
+  const t = text.trimStart();
+  if (/\.json$/i.test(name) || t.startsWith("{")) { try { return mergeReview(JSON.parse(text), name); } catch { return toast("That JSON is not a comment file"); } }
+  const room = payloadOf(text);
+  if (room && room.doc) { const v = latestOf(room); if (S.doc && S.doc.key === room.doc.key) return mergeReview(room, name); return openDoc(v.source, room.doc.name, v.fmt, room); }
+  const isMd = /\.(md|markdown|txt)$/i.test(name) || !/^\s*<|<(html|body|div|section|p|h1|article)[\s>]/i.test(t);
+  openDoc(text, name, isMd ? "md" : "html");
+}
+const latestOf = r => (r.versions && r.versions.length) ? r.versions[r.versions.length - 1] : { source: r.doc.source, fmt: r.doc.fmt };
+function keyOf(source, name, fmt) {
+  if (fmt === "md") { const m = source.match(/^<!--\s*cm-doc:\s*([\w.-]+)\s*-->/); if (m) return m[1]; }
+  else { const p = new DOMParser().parseFromString(source, "text/html"); const k = metaOf(p, "doc"); if (k) return k; }
+  return name !== "pasted" ? name.replace(/(\.comments?|\.review)?\.(html?|md|markdown|txt)$/i, "") : "doc-" + hash(source);
+}
+function openDoc(source, name, fmt, room) {
+  exitModes();
+  const key = keyOf(source, name, fmt), saved = store.get("cm:" + key) || {};
+  S.doc = { name, fmt, key, title: name };
+  S.comments = saved.comments || []; S.verdict = saved.verdict || ""; S.marks = saved.marks || {}; S.versions = saved.versions || []; S.active = null; S.compare = null;
+  if (room) mergeReview(room, name, true);
+  if (!S.versions.length) S.versions.push({ n: 1, ts: Date.now(), author: "", by: "file", label: "Opened " + name, source, fmt });
+  else if (!room && S.versions[S.versions.length - 1].source !== source) pushVersion(source, fmt, "file", "Opened " + name, "");
+  if (name === "sample" && !S.comments.length) seedSample();
+  document.body.classList.add("loaded");
+  ["verdict", "pinBtn", "editBtn", "presentBtn", "shareBtn"].forEach(id => $("#" + id).disabled = false);
+  $("#verdict").value = S.verdict;
+  showCurrent();
+}
+function pushVersion(source, fmt, by, label, author) {
+  const last = S.versions[S.versions.length - 1];
+  S.versions.push({ n: (last?.n || 0) + 1, ts: Date.now(), author, by, label, source, fmt });
+}
+const cur = () => S.versions[S.versions.length - 1];
+function showCurrent() {
+  const v = cur(), html = htmlOf(v), p = new DOMParser().parseFromString(html, "text/html");
+  S.changelog = {};
+  try { const cl = JSON.parse(p.querySelector("#cm-changelog,#rr-changelog")?.textContent || "{}"); (cl.responses || []).forEach(r => S.changelog[r.id] = { ...r, round: cl.round }); } catch {}
+  S.doc.fmt = v.fmt; S.doc.title = norm(p.title) || norm(p.querySelector("h1,h2")?.textContent) || S.doc.name;
+  S.doc.scripts = $$("body script", p).map(s => s.outerHTML); S.doc.headScripts = $$("head script", p).map(s => s.outerHTML);
+  // Scripts never run (sandbox). Strip them and anything that could navigate the frame; links open nowhere.
+  $$("script,meta[http-equiv],base,iframe,object,embed", p).forEach(n => n.remove());
+  const base = p.createElement("base"); base.target = "_blank"; base.setAttribute("data-cm", ""); p.head.prepend(base);
+  $("#docTitle").innerHTML = `<strong>${esc(S.doc.title)}</strong><span class="vchip" id="vchip" title="Versions">v${v.n}</span> · <span>${esc(S.doc.name)}</span>`;
+  $("#vchip").onclick = () => { S.tab = "versions"; tabs(); panel(); };
+  F.onload = prepare;
+  F.srcdoc = "<!DOCTYPE html>" + p.documentElement.outerHTML;
+}
+
+/* ---------- prepare the frame ---------- */
+function prepare() {
+  D = F.contentDocument; if (!D || !D.body) return toast("This browser blocked the document frame");
+  const st = D.createElement("style"); st.id = "cm-style";
+  st.textContent = `::highlight(cm){background:rgba(4,81,183,.16);text-decoration:underline 2px rgba(4,81,183,.55);text-underline-offset:3px}
+::highlight(cm-on){background:rgba(182,80,34,.26)}
+.cm-flag{outline:2px solid rgba(4,81,183,.35)!important;outline-offset:3px}
+.cm-d-changed{background:rgba(4,81,183,.1)!important;box-shadow:-4px 0 0 #0451b7!important}
+.cm-d-added{background:rgba(1,113,96,.12)!important;box-shadow:-4px 0 0 #017160!important}
+body[contenteditable=true]{outline:none}body[contenteditable=true] [data-cm-bid]:hover{outline:1px dashed rgba(4,81,183,.4);outline-offset:2px}
+#rr-layer{position:fixed;inset:0;pointer-events:none;z-index:2147483647}
+.rr-pin{position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-100%);min-width:22px;height:22px;padding:0 5px;border-radius:50% 50% 50% 3px;
+background:#0451b7;color:#fff;font:600 11px/22px "Helvetica Neue",Arial,sans-serif;text-align:center;box-shadow:0 4px 12px -4px rgba(7,18,59,.55);border:1.5px solid #fff}
+.rr-pin.k-change{background:#b65022}.rr-pin.k-question{background:#07123b}.rr-pin.k-good{background:#017160}.rr-pin.done{opacity:.45}
+.rr-pin.on{box-shadow:0 0 0 4px rgba(182,80,34,.35)}
+html.cm-present{scroll-snap-type:none!important;overflow:hidden!important}html.cm-present body{overflow:hidden!important}
+html.cm-present [data-cm-sn]:not(.cm-on){display:none!important}html.cm-present #rr-layer{display:none}`;
+  D.head.appendChild(st);
+  const layer = D.createElement("div"); layer.id = "rr-layer"; D.documentElement.appendChild(layer);
+  // Decks that reveal content with JS (frontend-slides style) would stay blank: mark every slide visible.
+  const { deck, slides } = stamp(D); S.deck = deck;
+  slides.forEach(s => { s.setAttribute("data-cm-cls", s.getAttribute("class") || ""); s.classList.add(...ADDED); });
+  S.units = deck ? slides.map((s, i) => ({ id: s.getAttribute("data-cm-bid"), el: s, n: i + 1, title: norm(s.querySelector("h1,h2,h3,[class*=title]")?.textContent || s.textContent).slice(0, 70) }))
+    : $$("h1,h2,h3", D.body).map((h, i) => ({ id: h.getAttribute("data-cm-bid"), el: h, n: i + 1, title: norm(h.textContent).slice(0, 70), lvl: +h.tagName[1] }));
+  $("#outlineName").textContent = deck ? "Slides" : "Sections";
+  D.addEventListener("mouseup", () => setTimeout(onSelect, 0)); D.addEventListener("keyup", e => { if (e.shiftKey) onSelect(); });
+  D.addEventListener("click", onFrameClick, true);
+  D.addEventListener("keydown", onKey);
+  D.addEventListener("scroll", () => requestAnimationFrame(pins), true);
+  D.defaultView.addEventListener("resize", () => requestAnimationFrame(() => { pins(); if (S.presenting) fitSlide(); }));
+  ["dragover", "drop"].forEach(t => D.addEventListener(t, dragHandler));
+  if (S.compare) markCompare();
+  render();
+}
+
+/* ---------- anchoring ---------- */
+const bidOf = el => el?.closest?.("[data-cm-bid]");
+function textOffset(el, node, off) { const r = D.createRange(); r.setStart(el, 0); r.setEnd(node, off); return r.toString().length; }
+let lastSel = "";
+function onSelect() {
+  if (!D || S.editing || S.presenting || $("#composer").style.display === "block") return;
+  const sel = D.getSelection(), txt = sel && !sel.isCollapsed ? sel.toString() : "";
+  if (!norm(txt)) { if (lastSel) hideBubble(); lastSel = ""; return; }
+  if (txt === lastSel && $("#bubble").style.display === "block") return; lastSel = txt;
+  const r = sel.getRangeAt(0); const el = bidOf(r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer : r.commonAncestorContainer.parentElement) || D.body;
+  const full = el.textContent, s = textOffset(el, r.startContainer, r.startOffset), e = textOffset(el, r.endContainer, r.endOffset);
+  const quote = full.slice(s, e); if (!norm(quote)) return;
+  S.draft = { anchor: anchorFor(el, { quote, pre: full.slice(Math.max(0, s - 32), s), suf: full.slice(e, e + 32) }) };
+  const rr = r.getBoundingClientRect(), fr = F.getBoundingClientRect(), b = $("#bubble");
+  b.style.display = "block"; b.style.left = Math.max(8, Math.min(innerWidth - 140, fr.left + rr.right - 50)) + "px"; b.style.top = Math.max(fr.top + 4, fr.top + rr.top - 38) + "px";
+}
+// Fallback for browsers that do not deliver events from a script-less frame: watch the selection.
+setInterval(() => { try { if (D && !S.editing) onSelect(); } catch {} }, 400);
+function anchorFor(el, extra) {
+  const slide = el.closest("[data-cm-sn]");
+  return { bid: el.getAttribute("data-cm-bid"), slide: slide ? +slide.getAttribute("data-cm-sn") : null, unit: unitOf(el)?.id || null, snap: hash(norm(el.textContent)), label: norm(el.textContent).slice(0, 60), ...extra };
+}
+function unitOf(el) {
+  if (S.deck) return S.units.find(u => u.el.contains(el));
+  let best = null; for (const u of S.units) { if (u.el === el || (u.el.compareDocumentPosition(el) & 4)) best = u; } return best;
+}
+// Pins are caught by an overlay in this page, so they work even where frame events are blocked.
+$("#pinCatch").addEventListener("click", e => {
+  const fr = F.getBoundingClientRect(), x = e.clientX - fr.left, y = e.clientY - fr.top;
+  let t = D.elementFromPoint(x, y); if (t && t.closest("#rr-layer")) { t.style.pointerEvents = "none"; t = D.elementFromPoint(x, y); }
+  const el = bidOf(t) || D.body, r = el.getBoundingClientRect();
+  S.draft = { anchor: anchorFor(el, { pt: { x: +((x - r.left) / Math.max(1, r.width)).toFixed(4), y: +((y - r.top) / Math.max(1, r.height)).toFixed(4) } }) };
+  togglePin(false); openComposer(e.clientX, e.clientY);
+});
+$("#pinCatch").addEventListener("wheel", e => { D?.defaultView.scrollBy(0, e.deltaY); }, { passive: true });
+function onFrameClick(e) {
+  if (S.editing) { if (e.target.closest?.("a[href]")) e.preventDefault(); return; }
+  const pin = e.target.closest?.(".rr-pin"); if (pin) { focusNote(pin.dataset.id, false); return; }
+  if (e.target.closest?.("a[href]") && !e.target.closest("a").getAttribute("href").startsWith("#")) { e.preventDefault(); toast("Links are off while commenting"); return; }
+  const blk = bidOf(e.target); if (blk && D.getSelection().isCollapsed) { const c = sorted().find(c => locate(c)?.el === blk); if (c) focusNote(c.id, false); }
+}
+function locate(c) {
+  const a = c.anchor; let el = D.querySelector(`[data-cm-bid="${CSS.escape(a.bid)}"]`), moved = false;
+  if (!el && a.quote) { const hits = $$("[data-cm-bid]", D).filter(b => b.textContent.includes(a.quote)); el = hits.sort((x, y) => x.textContent.length - y.textContent.length)[0]; moved = !!el; }
+  if (!el && a.slide && S.deck) { el = S.units[a.slide - 1]?.el; moved = !!el; }
+  if (!el) return null;
+  return { el, moved, changed: !!a.snap && hash(norm(el.textContent)) !== a.snap };
+}
+function quoteRange(el, a) {
+  if (!a.quote) return null;
+  const w = D.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = []; let n, txt = "";
+  while ((n = w.nextNode())) { nodes.push([n, txt.length]); txt += n.data; }
+  if (!nodes.length) return null;
+  let i = a.pre ? txt.indexOf(a.pre + a.quote) : -1; i = i >= 0 ? i + a.pre.length : txt.indexOf(a.quote);
+  if (i < 0) return null;
+  const at = (k, end) => { for (let j = nodes.length - 1; j >= 0; j--) if (end ? nodes[j][1] < k : nodes[j][1] <= k) return [nodes[j][0], k - nodes[j][1]]; return [nodes[0][0], 0]; };
+  const r = D.createRange(), [sn, so] = at(i), [en, eo] = at(i + a.quote.length, true); r.setStart(sn, so); r.setEnd(en, Math.min(eo, en.data.length)); return r;
+}
+function sorted() {
+  if (!D) return S.comments;
+  const pos = new Map($$("[data-cm-bid]", D).map((b, i) => [b, i]));
+  return [...S.comments].sort((a, b) => (pos.get(locate(a)?.el) ?? 1e9) - (pos.get(locate(b)?.el) ?? 1e9) || a.ts - b.ts);
+}
+
+/* ---------- render ---------- */
+function render() {
+  if (!D || !D.body) return;
+  const list = sorted(); S.order = list.map(c => c.id);
+  const W = D.defaultView, hl = W.CSS && W.CSS.highlights && W.Highlight;
+  const ranges = [], on = []; $$(".cm-flag", D).forEach(e => e.classList.remove("cm-flag"));
+  if (!S.editing && !S.presenting) list.forEach(c => { const L = locate(c); if (!L || c.status === "resolved") return; const r = quoteRange(L.el, c.anchor); if (r) (c.id === S.active ? on : ranges).push(r); else if (!c.anchor.pt && !hl) L.el.classList.add("cm-flag"); });
+  if (hl) { W.CSS.highlights.set("cm", new W.Highlight(...ranges)); W.CSS.highlights.set("cm-on", new W.Highlight(...on)); }
+  pins(); panel(); persist();
+}
+function pins() {
+  if (!D) return; const layer = D.getElementById("rr-layer"); if (!layer) return;
+  if (S.editing || S.presenting) { layer.innerHTML = ""; return; }
+  const vw = D.documentElement.clientWidth, vh = D.documentElement.clientHeight;
+  layer.innerHTML = (S.order || []).map((id, i) => {
+    const c = S.comments.find(x => x.id === id); if (!c || (S.filter === "open" && c.status === "resolved")) return "";
+    const L = locate(c); if (!L) return ""; const r = L.el.getBoundingClientRect();
+    let x, y; if (c.anchor.pt) { x = r.left + c.anchor.pt.x * r.width; y = r.top + c.anchor.pt.y * r.height; }
+    else { const q = quoteRange(L.el, c.anchor), qr = q && q.getClientRects()[0]; x = qr ? qr.left : r.left; y = qr ? qr.top : r.top; }
+    if (y < -20 || y > vh + 30 || x < -20 || x > vw + 20) return "";
+    return `<div class="rr-pin k-${c.kind}${c.status === "resolved" ? " done" : ""}${c.id === S.active ? " on" : ""}" data-id="${c.id}" style="left:${Math.max(12, x)}px;top:${Math.max(24, y)}px">${i + 1}</div>`;
+  }).join("");
+}
+function where(c) {
+  const a = c.anchor, u = S.units.find(u => u.id === a.unit);
+  return (S.deck ? (a.slide ? "Slide " + a.slide : "Deck") : (u ? "§ " + u.title.slice(0, 36) : "Top")) + (a.pt ? " · pin" : "") + " · " + a.bid;
+}
+const when = ts => new Date(ts).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+function panel() {
+  const open = S.comments.filter(c => c.status !== "resolved").length;
+  $("#nCount").textContent = open; $("#oCount").textContent = S.units.length; $("#vCount").textContent = S.versions.length;
+  const okN = S.units.filter(u => S.marks[u.id] === "ok").length, fixN = S.units.filter(u => S.marks[u.id] === "fix").length, tot = S.units.length || 1;
+  $("#progLabel").textContent = `${okN + fixN} of ${S.units.length} ${S.deck ? "slides" : "sections"} marked`;
+  $("#prog").innerHTML = `<i style="width:${okN / tot * 100}%;background:var(--green)"></i><i style="width:${fixN / tot * 100}%;background:var(--rust)"></i>`;
+  const T = $("#tools"), L = $("#list");
+  if (S.tab === "outline") {
+    T.innerHTML = `<span>${S.deck ? "Mark each slide" : "Mark each section"} ✓ good or ✗ needs work</span>`;
+    L.innerHTML = S.units.length ? S.units.map(u => { const n = S.comments.filter(c => c.anchor.unit === u.id && c.status !== "resolved").length, m = S.marks[u.id];
+      return `<div class="row-i" data-unit="${esc(u.id)}" style="${u.lvl > 1 ? `padding-left:${(u.lvl - 1) * 12 + 6}px` : ""}"><span class="n">${u.n}</span><span class="t">${esc(u.title) || "Untitled"}${n ? `<small>${n} open</small>` : ""}</span>
+      <span class="marks"><button data-mark="ok" class="${m === "ok" ? "on-ok" : ""}" title="Looks good">✓</button><button data-mark="fix" class="${m === "fix" ? "on-fix" : ""}" title="Needs work">✗</button></span></div>`; }).join("")
+      : `<p class="hint">No ${S.deck ? "slides" : "headings"} found. Comments still work anywhere.</p>`;
+    return;
+  }
+  if (S.tab === "versions") {
+    if (S.compare) {
+      const ch = S.compare.changes, cnt = k => ch.filter(c => c.kind === k).length;
+      T.innerHTML = `<span>v${S.compare.from} → v${cur().n}: ${cnt("changed")} changed, ${cnt("added")} added, ${cnt("removed")} removed</span><span class="sp"></span><button class="ghost" data-vact="endcmp">Done</button>`;
+      L.innerHTML = ch.length ? ch.map((c, i) => `<div class="chg" data-chg="${i}"><span class="k ${c.kind}">${c.kind}</span> <small style="color:var(--ink-4)">${esc(c.id)}</small><div>${c.kind === "changed" ? (c.before === c.after ? esc(c.after) + " <small>(formatting)</small>" : diffHtml(c.before, c.after)) : c.kind === "added" ? `<ins>${esc(c.after)}</ins>` : `<del>${esc(c.before)}</del>`}</div></div>`).join("") : `<p class="hint">No differences in the text.</p>`;
+      return;
+    }
+    T.innerHTML = `<span>Every save and every new file is a version</span><span class="sp"></span><button class="ghost" data-vact="source">Source</button>`;
+    L.innerHTML = [...S.versions].reverse().map((v, k) => { const isCur = k === 0;
+      return `<div class="row-i ver${isCur ? " cur" : ""}" data-v="${v.n}"><span class="n">v${v.n}</span><span class="t">${esc(v.label)}${isCur ? " <small>current</small>" : ""}<span class="sub">${esc(v.author || (v.by === "file" ? "file" : ""))}${v.author || v.by === "file" ? " · " : ""}${when(v.ts)}</span></span>
+      <span class="marks">${isCur ? "" : `<button data-vact="cmp" title="Show what changed since this version">Compare</button><button data-vact="restore" title="Make this the current version again">Restore</button>`}</span></div>`; }).join("");
+    return;
+  }
+  T.innerHTML = `<button class="ghost" id="fOpen" aria-pressed="${S.filter === "open"}">Open</button><button class="ghost" id="fAll" aria-pressed="${S.filter === "all"}">All</button><span class="sp"></span><span id="saved">${esc(S.savedMsg || "")}</span>`;
+  $("#fOpen").onclick = () => { S.filter = "open"; render(); }; $("#fAll").onclick = () => { S.filter = "all"; render(); };
+  const shown = (S.order || []).map(id => S.comments.find(c => c.id === id)).filter(c => c && (S.filter === "all" || c.status !== "resolved"));
+  if (!shown.length) { L.innerHTML = `<p class="hint">${S.comments.length ? "Every comment is resolved. Switch to <b>All</b> to see them." : "Select any text in the document to comment.<br><kbd>P</kbd> pins a comment on a chart, image or blank space.<br><kbd>E</kbd> edits the text directly. <kbd>J</kbd>/<kbd>K</kbd> step through comments."}</p>`; return; }
+  L.innerHTML = shown.map(c => {
+    const i = S.order.indexOf(c.id) + 1, Lc = D && locate(c), ag = S.changelog[c.id];
+    const badges = [!Lc ? `<span class="badge orphan">Can't find its place</span>` : Lc.moved ? `<span class="badge changed">Moved</span>` : Lc.changed ? `<span class="badge changed">Changed since this comment</span>` : "",
+      ag ? `<span class="badge agent">Agent: ${esc(ag.status)}${ag.note ? " · " + esc(ag.note) : ""}</span>` : ""].join("");
+    return `<div class="card k-${c.kind}${c.status === "resolved" ? " resolved" : ""}${c.id === S.active ? " active" : ""}" data-id="${c.id}">
+      <div class="top"><span class="num">${i}</span><span class="tag">${KINDS[c.kind]}</span><span>· ${esc(c.author)}</span><span style="margin-left:auto">${when(c.ts)}</span></div>
+      <p class="where">${esc(where(c))}</p>
+      ${c.kind === "change" && c.replace != null ? `<div class="sugg"><del>${esc(c.anchor.quote || "")}</del> <ins>${esc(c.replace)}</ins></div>` : c.anchor.quote ? `<div class="quote">${esc(c.anchor.quote)}</div>` : ""}
+      ${c.body ? `<div class="body">${esc(c.body)}</div>` : ""}${badges}
+      ${(c.replies || []).map(r => `<div class="reply"><b>${esc(r.author)}</b> ${esc(r.body)}</div>`).join("")}
+      ${c.id === S.active ? `<div class="acts"><input data-reply="${c.id}" placeholder="Reply as ${esc(meOr())}…"><button data-act="resolve">${c.status === "resolved" ? "Reopen" : "Resolve"}</button><button data-act="del" title="Delete">✕</button></div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+/* ---------- comments ---------- */
+function openComposer(x, y) {
+  hideBubble(); const c = $("#composer"), a = S.draft.anchor;
+  $("#cQuote").textContent = a.quote ? "“" + a.quote.slice(0, 240) + "”" : (a.pt ? "Pin on " : "On ") + (a.label ? "“" + a.label + "”" : a.bid);
+  $("#cBody").value = ""; $("#cReplace").value = a.quote || ""; $("#cName").value = me(); setKind("note");
+  c.style.display = "block"; c.style.left = Math.max(8, Math.min(innerWidth - 350, x - 20)) + "px"; c.style.top = Math.max(8, Math.min(innerHeight - 280, y + 12)) + "px";
+  (me() ? $("#cBody") : $("#cName")).focus();
+}
+function setKind(k) { if (S.draft) S.draft.kind = k; $$("#kinds button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === k)); $("#replaceRow").style.display = k === "change" && S.draft?.anchor.quote ? "block" : "none"; $("#cBody").placeholder = { note: "What should change, and why?", change: "Why (optional)", question: "What do you want to know?", good: "What works here? (keeps it safe from rewrites)" }[k]; }
+function saveNote() {
+  if (!S.draft) return; const k = S.draft.kind || "note", body = $("#cBody").value.trim(), rep = $("#cReplace").value;
+  if (norm($("#cName").value) !== me()) setName($("#cName").value);
+  if (!body && !(k === "change" && rep !== S.draft.anchor.quote) && k !== "good") return toast("Write the comment first");
+  const c = { id: uid("c_"), kind: k, body, author: meOr(), ts: Date.now(), updated: Date.now(), status: "open", anchor: S.draft.anchor, replies: [], v: cur().n };
+  if (k === "change") c.replace = rep;
+  S.comments.push(c); S.active = c.id; closeComposer(); D.getSelection().removeAllRanges(); lastSel = ""; S.tab = "notes"; tabs(); render();
+}
+function closeComposer() { $("#composer").style.display = "none"; S.draft = null; }
+function hideBubble() { $("#bubble").style.display = "none"; }
+function focusNote(id, scroll = true) {
+  S.active = id; S.tab = "notes"; tabs(); render();
+  const c = S.comments.find(c => c.id === id), L = c && locate(c);
+  if (L && scroll) (quoteRange(L.el, c.anchor)?.startContainer.parentElement || L.el).scrollIntoView({ block: "center", behavior: "smooth" });
+  $(`.card[data-id="${id}"]`)?.scrollIntoView({ block: "nearest" });
+}
+function step(d) { const ids = (S.order || []).filter(id => S.filter === "all" || S.comments.find(c => c.id === id).status !== "resolved"); if (!ids.length) return; const i = ids.indexOf(S.active); focusNote(ids[(i + d + ids.length) % ids.length]); }
+
+/* ---------- direct editing ---------- */
+function startEdit() {
+  if (!D) return; exitModes(); S.editing = true; document.body.classList.add("editing"); $("#editBtn").setAttribute("aria-pressed", true);
+  D.body.contentEditable = "true"; try { D.execCommand("defaultParagraphSeparator", false, "p"); } catch {}
+  F.contentWindow.focus(); render(); toast("Type straight onto the page. Save makes a new version.");
+}
+function endEdit() { S.editing = false; document.body.classList.remove("editing"); $("#editBtn").setAttribute("aria-pressed", false); if (D?.body) D.body.removeAttribute("contenteditable"); }
+function serialize() {
+  const root = D.documentElement.cloneNode(true);
+  $$("#rr-layer,#cm-style,base[data-cm]", root).forEach(n => n.remove());
+  root.classList.remove("cm-present"); if (!root.getAttribute("class")) root.removeAttribute("class");
+  const seen = new Set();
+  $$("[data-cm-bid],[data-cm-id],[data-rr-id]", root).forEach(el => {
+    if (el.tagName === "BODY") return;
+    const attr = el.hasAttribute("data-rr-id") ? "data-rr-id" : "data-cm-id";
+    let id = idAttr(el) || el.getAttribute("data-cm-bid");
+    if (seen.has(id)) id = id + "-" + Math.random().toString(36).slice(2, 6);
+    seen.add(id); el.setAttribute(attr, id);
+  });
+  $$("[data-cm-cls]", root).forEach(el => { const c = el.getAttribute("data-cm-cls"); c ? el.setAttribute("class", c) : el.removeAttribute("class"); el.removeAttribute("data-cm-cls"); });
+  $$("[data-cm-bid],[data-cm-sn],[contenteditable],.cm-flag,.cm-d-changed,.cm-d-added,.cm-on", root).forEach(el => {
+    ["data-cm-bid", "data-cm-sn", "contenteditable"].forEach(a => el.removeAttribute(a)); el.classList.remove("cm-flag", "cm-d-changed", "cm-d-added", "cm-on"); if (el.getAttribute("class") === "") el.removeAttribute("class"); });
+  const body = root.querySelector("body"), head = root.querySelector("head");
+  if (body) { body.removeAttribute("data-cm-bid"); (S.doc.scripts || []).forEach(s => body.insertAdjacentHTML("beforeend", s)); }
+  if (head) (S.doc.headScripts || []).forEach(s => head.insertAdjacentHTML("beforeend", s));
+  return "<!DOCTYPE html>\n" + root.outerHTML;
+}
+function bumpMeta(src) { return src.replace(/(<meta name="(?:cm|rr)-version" content=")(\d+)(")/, (_, a, n, b) => a + (+n + 1) + b); }
+function saveEdits() {
+  if (!S.editing) return; const v = cur();
+  const src = v.fmt === "md" ? htmlToMd(D.body) : bumpMeta(serialize());
+  endEdit();
+  if (!diffVersions(v, { source: src, fmt: v.fmt }).length) { toast("No changes to save"); showCurrent(); return; }
+  newVersion(src, v.fmt, `Edited by ${meOr()}`);
+}
+function newVersion(src, fmt, label) {
+  pushVersion(src, fmt, "edit", label, meOr()); S.compare = null; persist(); showCurrent();
+  toast(`Saved as v${cur().n}. Versions tab compares or restores.`);
+}
+function discardEdits() { endEdit(); showCurrent(); }
+$("#editBtn").onclick = () => S.editing ? saveEdits() : startEdit();
+$("#editSave").onclick = saveEdits; $("#editCancel").onclick = discardEdits;
+$("#editbar").addEventListener("mousedown", e => { if (e.target.closest("button[data-cmd],button[data-block]")) e.preventDefault(); });
+$("#editbar").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !D) return;
+  if (b.dataset.cmd) D.execCommand(b.dataset.cmd, false, null);
+  if (b.dataset.block) D.execCommand("formatBlock", false, b.dataset.block);
+  if (b.dataset.cmd || b.dataset.block) F.contentWindow.focus();
+});
+function editSource() {
+  const v = cur(), ext = v.fmt === "md" ? "md" : "html";
+  if (S.editing) { const src = v.fmt === "md" ? htmlToMd(D.body) : serialize(); endEdit(); showCurrent(); openSource(src, ext); } else openSource(v.source, ext);
+}
+function openSource(src, ext) { showDlg(`Source (${ext === "md" ? "Markdown" : "HTML"})`, src, base() + "." + ext, { edit: true, sub: "Edit the source directly. Saving makes a new version." }); }
+$("#srcBtn").onclick = editSource;
+
+/* ---------- versions ---------- */
+function compareWith(n) {
+  const from = S.versions.find(v => v.n === n); if (!from) return;
+  S.compare = { from: n, changes: diffVersions(from, cur()) }; markCompare(); S.tab = "versions"; tabs(); panel();
+  setBanner(`Showing what changed since v${n}`, "Done", endCompare);
+}
+function markCompare() {
+  if (!D) return; $$(".cm-d-changed,.cm-d-added", D).forEach(e => e.classList.remove("cm-d-changed", "cm-d-added"));
+  (S.compare?.changes || []).forEach(c => { const el = c.id && D.querySelector(`[data-cm-bid="${CSS.escape(c.id)}"]`); if (el && c.kind !== "removed") el.classList.add(c.kind === "added" ? "cm-d-added" : "cm-d-changed"); });
+}
+function endCompare() { S.compare = null; markCompare(); setBanner(); panel(); }
+function restore(n) { const v = S.versions.find(v => v.n === n); if (v) newVersion(v.source, v.fmt, `Restored v${n}`); }
+function setBanner(text, btn, fn) { const b = $("#banner"); b.classList.toggle("on", !!text); $("#bannerText").textContent = text || ""; $("#bannerBtn").textContent = btn || ""; $("#bannerBtn").onclick = fn || null; }
+
+/* ---------- present ---------- */
+function startPresent() {
+  if (!D) return; exitModes(); S.presenting = true; document.body.classList.add("presenting"); if (S.deck) D.documentElement.classList.add("cm-present");
+  try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
+  if (S.deck) { const vh = D.documentElement.clientHeight; let i = S.units.findIndex(u => u.el.getBoundingClientRect().bottom > vh * 0.45); goSlide(i < 0 ? 0 : i); }
+  else { $("#pCount").textContent = S.doc.title; }
+  render();
+}
+function stopPresent() {
+  if (!S.presenting) return; S.presenting = false; document.body.classList.remove("presenting");
+  if (D) { D.documentElement.classList.remove("cm-present"); S.units.forEach(u => { u.el.classList.remove("cm-on"); u.el.style.transform = u.el.dataset.cmTf || ""; delete u.el.dataset.cmTf; }); S.units[S.slide]?.el.scrollIntoView({ block: "start" }); }
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  render();
+}
+function goSlide(i) {
+  if (!S.deck) return; S.slide = Math.max(0, Math.min(S.units.length - 1, i));
+  S.units.forEach((u, k) => { u.el.classList.toggle("cm-on", k === S.slide); if (u.el.dataset.cmTf === undefined) u.el.dataset.cmTf = u.el.style.transform || ""; u.el.style.transform = u.el.dataset.cmTf; });
+  D.defaultView.scrollTo(0, 0); S.units[S.slide].el.scrollIntoView({ block: "start" }); fitSlide();
+  $("#pCount").textContent = `${S.slide + 1} / ${S.units.length}`;
+}
+function fitSlide() {
+  if (!S.deck || !S.presenting) return; const el = S.units[S.slide].el, W = D.documentElement.clientWidth, H = D.documentElement.clientHeight;
+  el.style.transform = el.dataset.cmTf || ""; const w = el.offsetWidth, h = el.offsetHeight;
+  if (Math.abs(w - W) < 4 && Math.abs(h - H) < 4) return;   // already a full-viewport slide
+  const s = Math.min(W / w, H / h), r = el.getBoundingClientRect();
+  el.style.transformOrigin = "0 0"; el.style.transform = `translate(${(W - w * s) / 2 - r.left}px,${(H - h * s) / 2 - r.top}px) scale(${s})`;
+}
+$("#presentBtn").onclick = startPresent; $("#pExit").onclick = stopPresent;
+$("#pPrev").onclick = () => goSlide(S.slide - 1); $("#pNext").onclick = () => goSlide(S.slide + 1);
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && S.presenting) stopPresent(); });
+function exitModes() { closeComposer(); hideBubble(); togglePin(false, true); if (S.editing) discardEdits(); stopPresent(); }
+
+/* ---------- persistence, merge, export ---------- */
+let saveT;
+function persist() { if (!S.doc) return; clearTimeout(saveT); saveT = setTimeout(() => { const ok = store.set("cm:" + S.doc.key, { comments: S.comments, verdict: S.verdict, marks: S.marks, versions: S.versions }); S.savedMsg = ok ? "Saved in this browser" : "Not saved: storage is off"; const s = $("#saved"); if (s) s.textContent = S.savedMsg; }, 250); }
+function bundle() { return { format: "comment/1", doc: { key: S.doc.key, name: S.doc.name, title: S.doc.title, fmt: cur().fmt }, versions: S.versions, verdict: S.verdict, marks: S.marks, comments: S.comments, people: [...new Set(S.comments.map(c => c.author))], saved: new Date().toISOString() }; }
+function mergeReview(r, name, quiet) {
+  if (!S.doc) return toast("Open the document first, then merge the comments");
+  if (r.doc && r.doc.key && r.doc.key !== S.doc.key && !quiet && !twice("merge", `These comments are for “${r.doc.title || r.doc.key}”. Merge again to fold them in anyway`)) return;
+  let added = 0;
+  (r.comments || []).forEach(c => {
+    const mine = S.comments.find(x => x.id === c.id);
+    if (!mine) { S.comments.push(c); added++; return; }
+    const ids = new Set(mine.replies.map(x => x.id)); (c.replies || []).forEach(x => ids.has(x.id) || mine.replies.push(x));
+    if ((c.updated || 0) > (mine.updated || 0)) { mine.status = c.status; mine.updated = c.updated; }
+  });
+  // Versions: keep ours, add theirs whose source we do not have, in time order.
+  const have = new Set(S.versions.map(v => hash(v.source))); let vAdded = 0;
+  const theirs = r.versions || (r.doc?.source ? [{ ts: 0, by: "file", label: "Opened " + (r.doc.name || name), source: r.doc.source, fmt: r.doc.fmt || "html" }] : []);
+  theirs.forEach(v => { if (!have.has(hash(v.source))) { S.versions.push({ ...v }); have.add(hash(v.source)); vAdded++; } });
+  if (vAdded) { S.versions.sort((a, b) => a.ts - b.ts); S.versions.forEach((v, i) => v.n = i + 1); }
+  Object.entries(r.marks || {}).forEach(([k, v]) => { if (!S.marks[k]) S.marks[k] = v; });
+  if (!S.verdict && r.verdict) S.verdict = r.verdict; $("#verdict").value = S.verdict;
+  if (!quiet) { if (vAdded) showCurrent(); else render(); toast(`Merged ${added} new comment${added === 1 ? "" : "s"}${vAdded ? ` and ${vAdded} version${vAdded === 1 ? "" : "s"}` : ""} from ${name}`); }
+}
+function brief() {
+  const list = (S.order || S.comments.map(c => c.id)).map(id => S.comments.find(c => c.id === id)).filter(Boolean), open = list.filter(c => c.status !== "resolved"), done = list.filter(c => c.status === "resolved");
+  const unit = S.deck ? "Slide" : "Section", ln = [], v = cur();
+  const lastFile = [...S.versions].reverse().find(x => x.by === "file") || S.versions[0];
+  const edits = lastFile && lastFile !== v ? diffVersions(lastFile, v) : [];
+  ln.push(`# Comments: ${S.doc.title}`, "", `- File: \`${S.doc.name}\` · doc id \`${S.doc.key}\` · current version v${v.n}${edits.length ? ` (reviewers edited it after v${lastFile.n})` : ""}`,
+    `- People: ${[...new Set([...list.map(c => c.author), ...S.versions.map(x => x.author).filter(Boolean)])].join(", ") || meOr()} · ${new Date().toDateString()}`,
+    `- Verdict: **${VERDICTS[S.verdict] || "not set"}**`, `- ${open.length} open comments, ${done.length} resolved, ${edits.length} direct edits`, "",
+    "## How to apply this", "",
+    "1. Start from the current version (Share → Download the document). Reviewers' direct edits are already in it: keep them.",
+    "2. Work through the open comments in order. Each names its block by `data-cm-id` (or a generated id plus the quoted text when the file has none).",
+    "3. **Change** comments give replacement text: use it as written unless it breaks the layout, then say so.",
+    "4. **Question** comments: answer in the changelog; edit the file only if the answer needs it.",
+    "5. **Keep** comments mark what the reviewer likes: do not rewrite those blocks.",
+    "6. Keep every existing `data-cm-id`. New blocks get new ids. Bump `<meta name=\"cm-version\">`.",
+    "7. Record what you did in `<script type=\"application/json\" id=\"cm-changelog\">{\"round\":N,\"responses\":[{\"id\":\"<comment id>\",\"status\":\"done|declined|answered\",\"note\":\"one line\"}]}<\/script>`.", "");
+  if (edits.length) { ln.push(`## Direct edits since v${lastFile.n} (already applied)`, ""); edits.forEach(e => ln.push(`- ${e.kind} \`${e.id}\`: ${e.kind === "added" ? `“${e.after}”` : e.kind === "removed" ? `“${e.before}”` : `“${e.before}” → “${e.after}”`}`)); ln.push(""); }
+  const marked = S.units.filter(u => S.marks[u.id]);
+  if (marked.length) { ln.push(`## ${unit} verdicts`, ""); marked.forEach(u => ln.push(`- ${unit} ${u.n} (${u.title.slice(0, 50)}): ${S.marks[u.id] === "ok" ? "✓ good" : "✗ needs work"} · \`${u.id}\``)); ln.push(""); }
+  const fmt = (c, i) => {
+    const out = [`### ${i}. ${KINDS[c.kind]} · ${where(c)} · comment \`${c.id}\``, ""];
+    if (c.anchor.quote) out.push(`> ${norm(c.anchor.quote)}`, "");
+    if (c.anchor.pt) out.push(`Pinned at ${Math.round(c.anchor.pt.x * 100)}% across, ${Math.round(c.anchor.pt.y * 100)}% down the block.`, "");
+    if (c.kind === "change" && c.replace != null) out.push(`Replace with: “${c.replace}”`, "");
+    if (c.body) out.push(c.body + ` (${c.author})`, "");
+    (c.replies || []).forEach(r => out.push(`- Reply from ${r.author}: ${r.body}`));
+    if (c.replies?.length) out.push(""); return out.join("\n");
+  };
+  ln.push("## Open comments", "", ...(open.length ? open.map((c, i) => fmt(c, i + 1)) : ["None.", ""]));
+  if (done.length) ln.push("## Resolved (context only)", "", ...done.map((c, i) => fmt(c, open.length + i + 1)));
+  return ln.join("\n");
+}
+let DL = null; try { window.claude?.use?.("downloads").then(d => DL = d, () => {}); } catch {}
+const armed = {}; function twice(k, msg) { if (armed[k] && Date.now() - armed[k] < 4000) { delete armed[k]; return true; } armed[k] = Date.now(); toast(msg); return false; }
+async function download(name, text, type) {
+  if (FRAMED) { if (DL) { try { await DL.save({ filename: name, data: text }); return; } catch {} } return showDlg("Copy this into a file called " + name, text, name); }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function roomFile() { const json = JSON.stringify(bundle()).replace(/</g, "\\u003c"); return SELF.replace(/(<script type="application\/json" id="cm-payload">)[\s\S]*?(<\/script>)/, (_, a, b) => a + json + b); }
+const base = () => (S.doc.key || "comments").replace(/[^\w.-]+/g, "-");
+function share(act) {
+  $("#shareMenu").classList.remove("open");
+  if (act === "room") { download(base() + ".comments.html", roomFile(), "text/html"); if (!FRAMED) toast("Saved. Send that one file: comments and versions travel inside it"); }
+  if (act === "agent") showDlg("Brief for the agent", brief(), base() + ".comments.md");
+  if (act === "doc") { const v = cur(); download(base() + (v.fmt === "md" ? ".md" : ".html"), v.source, v.fmt === "md" ? "text/markdown" : "text/html"); }
+  if (act === "json") download(base() + ".comments.json", JSON.stringify(bundle(), null, 2), "application/json");
+  if (act === "merge") { S.merging = true; $("#file").click(); }
+  if (act === "open") { S.merging = false; $("#file").click(); }
+  if (act === "clear" && twice("clear", "Choose Clear again to delete every comment on this document")) { S.comments = []; S.marks = {}; S.verdict = ""; $("#verdict").value = ""; render(); }
+}
+function showDlg(title, text, fname, opt = {}) {
+  $("#dlgTitle").textContent = title; $("#dlgSub").textContent = opt.sub || ""; $("#dlgText").value = text; $("#dlgText").readOnly = !opt.edit;
+  $("#dlg").dataset.fname = fname; $("#dlgDl").hidden = FRAMED && !DL; $("#dlgApply").hidden = !opt.edit; $("#dlg").showModal();
+}
+async function copy(text) { try { await navigator.clipboard.writeText(text); } catch { $("#dlgText").select(); document.execCommand("copy"); } toast("Copied"); }
+$("#dlgApply").onclick = () => { const v = cur(), src = $("#dlgText").value; $("#dlg").close(); if (src === v.source) return toast("No changes to save"); newVersion(src, v.fmt, `Source edited by ${meOr()}`); };
+
+/* ---------- ui wiring ---------- */
+let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2800); }
+function tabs() { $$(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === S.tab)); }
+function togglePin(v = !S.pin, quiet) { if (v && (!D || S.editing)) return; S.pin = v; $("#pinBtn").setAttribute("aria-pressed", v); document.body.classList.toggle("pin", v); if (v) { hideBubble(); closeComposer(); } }
+function readFile(f) { const r = new FileReader(); r.onload = () => { const m = S.merging; S.merging = false; if (m) { const t = String(r.result); const p = payloadOf(t); try { mergeReview(p || JSON.parse(t), f.name); } catch { toast("That file has no comments in it"); } } else ingest(String(r.result), f.name); }; r.readAsText(f); }
+function dragHandler(e) { e.preventDefault(); if (e.type === "dragover") { document.body.classList.add("dragging"); return; } document.body.classList.remove("dragging"); const f = e.dataTransfer?.files?.[0]; if (f) readFile(f); }
+["dragover", "drop"].forEach(t => document.addEventListener(t, dragHandler));
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("dragging"); });
+$("#file").onchange = e => { const f = e.target.files[0]; if (f) readFile(f); e.target.value = ""; };
+$("#openBtn").onclick = $("#openBtn2").onclick = () => { S.merging = false; $("#file").click(); };
+$("#sampleBtn").onclick = () => openDoc(SAMPLE, "sample", "html");
+$("#pinBtn").onclick = () => togglePin();
+$("#verdict").onchange = e => { S.verdict = e.target.value; persist(); };
+$("#shareBtn").onclick = e => { e.stopPropagation(); $("#shareMenu").classList.toggle("open"); };
+$("#shareMenu").onclick = e => { const b = e.target.closest("button"); if (b) share(b.dataset.act); };
+document.addEventListener("click", e => { if (!e.target.closest(".rel")) $$(".pop").forEach(p => p.classList.remove("open")); });
+$("#bubble").onclick = () => { const b = $("#bubble").getBoundingClientRect(); openComposer(b.left, b.bottom); };
+$("#kinds").onclick = e => { const b = e.target.closest("button"); if (b) setKind(b.dataset.k); };
+$("#cSave").onclick = saveNote; $("#cCancel").onclick = closeComposer;
+$("#composer").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) saveNote(); if (e.key === "Escape") closeComposer(); });
+$("#dlgCopy").onclick = () => copy($("#dlgText").value); $("#dlgClose").onclick = () => $("#dlg").close();
+$("#dlgDl").onclick = () => download($("#dlg").dataset.fname, $("#dlgText").value, "text/plain");
+$$(".tabs button").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; tabs(); panel(); });
+$("#list").addEventListener("click", e => {
+  const row = e.target.closest("[data-unit]");
+  if (row) { const u = S.units.find(u => u.id === row.dataset.unit), m = e.target.closest("[data-mark]"); if (m) { if (S.marks[u.id] === m.dataset.mark) delete S.marks[u.id]; else S.marks[u.id] = m.dataset.mark; render(); } else u.el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+  const va = e.target.closest("[data-vact]")?.dataset.vact, vrow = e.target.closest("[data-v]");
+  if (va === "cmp") return compareWith(+vrow.dataset.v); if (va === "restore") return restore(+vrow.dataset.v);
+  const ch = e.target.closest("[data-chg]"); if (ch) { const c = S.compare.changes[+ch.dataset.chg], el = c.id && D.querySelector(`[data-cm-bid="${CSS.escape(c.id)}"]`); if (el && c.kind !== "removed") el.scrollIntoView({ behavior: "smooth", block: "center" }); else toast("That block is gone from the current version"); return; }
+  const card = e.target.closest(".card"); if (!card) return; const c = S.comments.find(c => c.id === card.dataset.id), act = e.target.closest("[data-act]")?.dataset.act;
+  if (act === "resolve") { c.status = c.status === "resolved" ? "open" : "resolved"; c.updated = Date.now(); render(); return; }
+  if (act === "del") { if (twice("del" + c.id, "Click ✕ again to delete this comment")) { S.comments = S.comments.filter(x => x !== c); S.active = null; render(); } return; }
+  if (e.target.matches("input")) return; focusNote(c.id);
+});
+$("#tools").addEventListener("click", e => { const a = e.target.closest("[data-vact]")?.dataset.vact; if (a === "endcmp") endCompare(); if (a === "source") editSource(); });
+$("#list").addEventListener("keydown", e => { const i = e.target.closest("[data-reply]"); if (i && e.key === "Enter" && i.value.trim()) { const c = S.comments.find(c => c.id === i.dataset.reply); c.replies.push({ id: uid("r_"), author: meOr(), body: i.value.trim(), ts: Date.now() }); c.updated = Date.now(); render(); } });
+function onKey(e) {
+  const k = e.key.toLowerCase();
+  if (S.editing) { if ((e.metaKey || e.ctrlKey) && k === "s") { e.preventDefault(); saveEdits(); } return; }
+  if (S.presenting) {
+    if (k === "escape") stopPresent();
+    if (["arrowright", "arrowdown", "pagedown", " ", "enter"].includes(k)) { e.preventDefault(); goSlide(S.slide + 1); }
+    if (["arrowleft", "arrowup", "pageup", "backspace"].includes(k)) { e.preventDefault(); goSlide(S.slide - 1); }
+    return;
+  }
+  if (e.target.closest?.("input,textarea,[contenteditable],select,dialog") || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (k === "escape") { closeComposer(); hideBubble(); togglePin(false); if (S.compare) endCompare(); $$(".pop").forEach(p => p.classList.remove("open")); }
+  if (!D) return;
+  if (k === "c" && $("#bubble").style.display === "block") { e.preventDefault(); $("#bubble").click(); }
+  if (k === "p") togglePin(); if (k === "e") { e.preventDefault(); startEdit(); } if (k === "f") startPresent(); if (k === "j") step(1); if (k === "k") step(-1);
+  if (S.deck && ["arrowright", "arrowdown", "pagedown", " ", "arrowleft", "arrowup", "pageup"].includes(k)) {
+    e.preventDefault(); const fwd = ["arrowright", "arrowdown", "pagedown", " "].includes(k), vh = D.documentElement.clientHeight;
+    const i = S.units.findIndex(u => u.el.getBoundingClientRect().bottom > vh * 0.45);
+    S.units[Math.max(0, Math.min(S.units.length - 1, (i < 0 ? 0 : i) + (fwd ? 1 : -1)))].el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+document.addEventListener("keydown", onKey);
+document.addEventListener("paste", e => { if (S.doc || e.target.closest("input,textarea,[contenteditable]")) return; const t = e.clipboardData.getData("text"); if (t.trim()) ingest(t, "pasted"); });
+
+/* ---------- sample: written to the comment/1 contract ---------- */
+const SAMPLE = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="cm-doc" content="sample-comment-pitch"><meta name="cm-version" content="1">
+<title>Comment: the pitch</title><style>
+html{scroll-snap-type:y mandatory}body{margin:0;font-family:"Helvetica Neue",Arial,sans-serif;background:#040923}
+.slide{height:100vh;width:100%;box-sizing:border-box;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:6vh 8vw;background:#fbfaf7;color:#141a29;border-bottom:1px solid #dddad4;position:relative;overflow:hidden}
+.slide.dark{background:#07123b;color:#fff}.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:clamp(10px,1.3vw,14px);color:#0451b7;margin:0 0 2vh}
+.dark .kicker{color:#80b3e5}h1,h2{font-family:Georgia,serif;font-weight:500;margin:0 0 3vh;line-height:1.15}h1{font-size:clamp(28px,5.4vw,64px)}h2{font-size:clamp(22px,3.6vw,44px)}
+p,li{font-size:clamp(14px,1.8vw,22px);line-height:1.5;max-width:46em}ul{padding-left:1.2em}.reveal{opacity:0;transition:opacity .6s}.visible .reveal{opacity:1}
+.bars{display:flex;gap:3vw;align-items:flex-end;height:30vh;margin-top:2vh}.bar{flex:1;background:#2772ce;border-radius:4px 4px 0 0;position:relative}.bar span{position:absolute;bottom:-3.4vh;left:0;right:0;text-align:center;font-size:clamp(11px,1.3vw,15px);color:#626a75}
+.bar b{position:absolute;top:-3.6vh;left:0;right:0;text-align:center;font-size:clamp(12px,1.5vw,18px)}</style></head><body>
+<section class="slide dark" data-cm-slide data-cm-id="s-title"><p class="kicker" data-cm-id="s-title-kicker">Skunkworks · sample deck</p>
+<h1 data-cm-id="s-title-h">One file is the whole review</h1><p class="reveal" data-cm-id="s-title-sub">Drop in a page or a deck, comment on it, fix the words yourself, send one file back. No server, no sign-in, no app to install.</p></section>
+<section class="slide" data-cm-slide data-cm-id="s-problem"><p class="kicker" data-cm-id="s-problem-kicker">The problem</p>
+<h2 data-cm-id="s-problem-h">Review is where agent-made work stalls</h2>
+<ul><li data-cm-id="s-problem-1">Agents write a deck in minutes; feedback arrives days later in a chat thread.</li>
+<li data-cm-id="s-problem-2">Comments lose their place: "the third bullet on the slide about pricing".</li>
+<li data-cm-id="s-problem-3">The agent cannot tell which comments it has dealt with.</li></ul></section>
+<section class="slide" data-cm-slide data-cm-id="s-chart"><p class="kicker" data-cm-id="s-chart-kicker">Illustrative</p>
+<h2 data-cm-id="s-chart-h">Rounds to sign-off fall when comments are anchored</h2>
+<div class="bars" data-cm-id="s-chart-bars" role="img" aria-label="Illustrative: 5 rounds by chat, 3 with PDF markup, 2 with anchored comments"><div class="bar" style="height:100%"><b>5</b><span>Chat</span></div><div class="bar" style="height:60%"><b>3</b><span>PDF markup</span></div><div class="bar" style="height:40%;background:#07123b"><b>2</b><span>Anchored</span></div></div></section>
+<section class="slide" data-cm-slide data-cm-id="s-ask"><p class="kicker" data-cm-id="s-ask-kicker">The ask</p>
+<h2 data-cm-id="s-ask-h">Ship it as a public single file this week</h2><p data-cm-id="s-ask-p">Open-source the file and the SKILL.md so any agent can write a deck it can read.</p></section>
+<script type="application/json" id="cm-changelog">{"round":1,"responses":[]}<\/script>
+</body></html>`;
+function seedSample() {
+  const mk = (bid, slide, quote, kind, body, extra = {}) => ({ id: uid("c_"), kind, body, author: "Lucas", ts: Date.now() - 36e5, updated: Date.now() - 36e5, status: "open", replies: [], v: 1, anchor: { bid, slide, unit: ["s-title", "s-problem", "s-chart", "s-ask"][slide - 1], snap: "", quote, pre: "", suf: "", label: quote }, ...extra });
+  S.comments.push(mk("s-problem-2", 2, "the third bullet on the slide about pricing", "change", "Shorter example reads faster.", { replace: "the third bullet on slide 7" }),
+    mk("s-chart-h", 3, "Rounds to sign-off fall", "question", "Is this from our own projects or made up? Say which on the slide."));
+}
+
+/* ---------- boot: a saved comment file opens straight into its document ---------- */
+const P = JSON.parse($("#cm-payload").textContent || "null");
+if (P && P.doc) { const v = latestOf(P); openDoc(v.source, P.doc.name, v.fmt, P); }
+}
+</script>
+</body>
+</html>
