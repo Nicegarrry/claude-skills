@@ -1,52 +1,89 @@
 ---
 name: comment
-description: Use when writing an HTML page, report or slide deck that a person will review, or when someone wants to comment on, mark up, edit or sign off a document offline, or when applying a Comment brief or comment file that came back. Comment is one offline HTML file (comment.html) that opens HTML, Markdown and HTML slide decks.
+description: Use when making a slide deck, HTML page or report that a person will review, present or mark up, or when applying a Comment brief or comment file that came back. Comment is one offline HTML file (comment.html) that opens HTML, Markdown and HTML slide decks for comments, direct edits, versions and present mode.
 ---
 
 # Comment
 
-`comment.html` is a review app in one file: no server, no install, no account. A person drops in a document, comments on it, edits the text directly, compares versions, presents it, then shares one file back. This skill covers both ends: **writing a file that Comment reads well**, and **applying the comments that come back**.
+`comment.html` is a review app in one file: no server, no install, no account. A person drops in a document or deck, comments on it, edits the text, compares versions, presents it, and sends one file back. This skill covers three jobs: **make a deck**, **make a page**, and **apply the comments that come back**. Any HTML or Markdown opens; files written to this contract keep every comment attached across versions.
 
-## 1. Write the file (format comment/1)
+## The contract (format comment/1)
 
-Any HTML or Markdown opens. A file written to this contract keeps every comment attached across versions and lets you answer each one.
+1. **One self-contained `.html` file.** Inline CSS. Images as inline SVG or `data:` URIs. Web fonts are fine if the fallback still reads well.
+2. **Readable with scripts off.** Comment never runs the document's scripts. A script may add extras for standalone viewing (scaling, arrow keys); content must not depend on it.
+3. **Head:** `<meta name="cm-doc" content="acme-pricing">` (a slug that never changes) and `<meta name="cm-version" content="1">` (bump on every revision).
+4. **A stable `data-cm-id` on every block**: headings, paragraphs, list items, cards, tables, figures, charts. Lowercase kebab, unique, meaningful (`s3-chart`, not `p17`). Comments and version compare hang off these ids.
+5. **Markdown** works as is; start it with `<!-- cm-doc: acme-pricing -->` to give it a stable id.
 
-1. **One self-contained `.html` file.** Inline CSS. Images as inline SVG or `data:` URIs. A Google Fonts link is fine; it must still read with the fallback font.
-2. **No JavaScript needed to see it.** Comment runs no scripts in the document. Content that waits for JS to appear stays blank, except slides: Comment adds `visible`, `active` and `is-visible` to every slide.
-3. **Head:**
-   ```html
-   <meta name="cm-doc" content="acme-pricing">   <!-- stable slug, never changes across versions -->
-   <meta name="cm-version" content="1">          <!-- bump on every revision -->
-   <title>Acme pricing review</title>
-   ```
-4. **A stable id on every block**: headings, paragraphs, list items, tables, figures, charts, images.
-   ```html
-   <p data-cm-id="exec-summary-1">…</p>
-   ```
-   Lowercase kebab, unique in the file, meaningful (`s3-chart`, not `p17`).
-5. **A document** is semantic HTML. `h1`-`h3` are the sections a reviewer marks ✓ or ✗.
-6. **A deck** is one `<section class="slide" data-cm-slide data-cm-id="s-…">` per slide, each filling the viewport (`height:100vh`, `scroll-snap-align:start`). This is the [frontend-slides](https://github.com/zarazhangrui/frontend-slides) layout: a frontend-slides deck only needs the `data-cm-*` attributes. The first heading in a slide is its title. Fixed-size slides (e.g. 1280×720) also work; present mode scales them.
-7. **Charts** are inline SVG with `role="img"` and an `aria-label` that states the data. Put `data-cm-id` on the chart wrapper so pins on it survive.
-8. **Markdown** works as is. To give it a stable id, start it with `<!-- cm-doc: acme-pricing -->`.
+## Make a deck
 
-## 2. Hand it over
+### Shape of the file
+Every slide is a fixed **1920 x 1080** `<section class="slide" data-cm-slide data-cm-id="s-…">`, laid out in px at that size and never reflowed for phones. Comment shows each slide as a 16:9 page and scales it; present mode fits it to the screen. Decks made by [frontend-slides](https://github.com/zarazhangrui/frontend-slides) (fixed stage or 100vh sections) also open: add the `data-cm-*` attributes.
 
-Tell the person: open `comment.html` (from this skill folder) in a browser and drop the file on it. Or give them a comment file: open the document in Comment, Share → Save comment file, and send that one `.comments.html`.
+```html
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="cm-doc" content="acme-pricing"><meta name="cm-version" content="1">
+<title>Acme pricing: the case for usage tiers</title>
+<style>
+:root{--bg:#fbfaf7;--ink:#141a29;--muted:#5b6475;--focus:#07123b;--accent:#0451b7;--signal:#b65022;--rule:#dddad4}
+body{margin:0;background:#2b2f36}
+.slide{position:relative;width:1920px;height:1080px;box-sizing:border-box;overflow:hidden;padding:110px 150px 90px;background:var(--bg);color:var(--ink);font:36px/1.4 Georgia,serif;margin:0 auto 40px}
+.kicker{font:600 24px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 28px}
+h2{font-size:66px;line-height:1.12;margin:0 0 48px;max-width:1500px}
+.sowhat{position:absolute;left:150px;right:150px;bottom:120px;color:var(--signal)}
+.source{position:absolute;left:150px;bottom:56px;font:24px system-ui,sans-serif;color:var(--muted)}
+</style></head><body>
+<section class="slide" data-cm-slide data-cm-id="s-tiers">
+  <p class="kicker" data-cm-id="s-tiers-kicker">Pricing</p>
+  <h2 data-cm-id="s-tiers-title">Usage tiers would lift revenue <b style="color:var(--accent)">18%</b> with no lost accounts</h2>
+  <figure data-cm-id="s-tiers-chart"><!-- inline SVG chart --></figure>
+  <p class="sowhat" data-cm-id="s-tiers-sowhat">Move the top 40 accounts first; they carry the uplift.</p>
+  <p class="source" data-cm-id="s-tiers-source">Source: Acme billing data, FY26</p>
+</section>
+</body></html>
+```
+An optional script may scale slides to the window (`zoom = innerWidth / 1920`) and add arrow keys; Comment ignores it.
 
-## 3. Apply what comes back
+### Decide before writing
+- **Who decides what**, in one line, then the **titles alone in order**. Read them top to bottom: they must tell the whole argument, answer first. Fix the storyline here, not in the slides.
+- **Density.** Speaker-led: one idea, big type, few words. Reading-first (sent ahead, reviewed offline, the usual case for Comment): each slide stands alone, with a full exhibit and a so-what. Pick one; split slides instead of shrinking.
 
-You get either a **brief** (Markdown, from Share → Brief for the agent) or a **comment file** (`.comments.html`; its data is the JSON in `<script id="cm-payload">`: `versions[]`, `comments[]`, `marks`, `verdict`).
+### Every content slide
+- **Action title** that states the finding a reader could mark true or false, with a number or a name. One accent phrase. Two lines at most.
+- **One exhibit** that proves it, readable before the text: a chart, table, diagram or picture. Numbers that compare or trend are a chart, labelled on the marks. Text in boxes is the last resort.
+- **A so-what** line (what follows) and a **source** line on every data slide. Never invent a number: write `[PLACEHOLDER: what is needed]`. Mark illustrative data as illustrative.
+- **One focus**: one dark or accent element reads first; everything else is quieter. Accent colours only for the point and real signals.
 
-1. **Start from the latest version.** Reviewers may have edited the text directly; those edits are in the latest version (in the brief under "Direct edits"). Keep them.
-2. Work through open comments in order:
-   - **Change**: use the replacement text as written, unless it breaks the layout; then say so.
-   - **Comment**: make the change it asks for.
-   - **Question**: answer in the changelog; edit only if the answer needs it.
-   - **Keep**: do not rewrite that block.
-   - ✗ on a slide or section: it needs work even without a comment; ask if unclear.
+### Look
+- **Type at 1920 x 1080:** titles 60 to 72px, body 32 to 40px, labels 24px. Nothing under 24px. At most 4 sizes on a slide. Cut words before shrinking type.
+- **Palette** as CSS variables on `:root`; no raw colours in the slides. Commit to one look for the whole deck; a distinctive font pairing beats a default one.
+- **Space:** fill the slide with intent; no half-empty slides, nothing crammed. Keep a 90px+ margin and leave the bottom band for so-what and source.
+- **Charts** are inline SVG with `role="img"` and an `aria-label` stating the data. Draw to scale: bars from zero, honest areas.
+- **Slide types to reach for:** title, agenda, statement (one big line), chart, comparison (2 or 3 columns), process (3 to 5 steps), table, quote, team, ask, closing. Covers and section dividers may carry one image.
+- No motion needed. If you animate, the final frame must read on its own, because Comment and print show it.
+
+### Check before handing over
+- Titles read top to bottom tell the argument; every content slide has title, exhibit, so-what and (for data) a source.
+- Open it in a browser at 1280 x 720: no text overflows a slide or a card, nothing overlaps, nothing under 24px at full size.
+- `grep -o 'data-cm-id="[^"]*"' deck.html | sort | uniq -d` prints nothing.
+- Open it in `comment.html`: every slide is one page, the Slides tab lists real titles.
+
+## Make a page or report
+
+Semantic HTML: `h1` title, `h2`/`h3` sections (the units a reviewer marks ✓ or ✗), short paragraphs, real tables, figures with captions, ids on every block. Lead with the answer. One self-contained file; no scripts needed.
+
+## Hand it over
+
+Tell the person: open `comment.html` (in this skill folder) in a browser and drop the file on it. Or open it in Comment yourself, Share → Save comment file, and send that one `.comments.html`.
+
+## Apply what comes back
+
+You get a **brief** (Markdown, Share → Brief for the agent) or a **comment file** (`.comments.html`; its data is the JSON in `<script id="cm-payload">`: `versions[]`, `comments[]`, `marks`, `verdict`).
+
+1. **Start from the latest version.** Reviewers may have edited text directly; the brief lists those under "Direct edits". Keep them.
+2. Work through open comments in order. **Change**: use the replacement text as written unless it breaks the layout (then say so). **Comment**: make the change it asks for. **Question**: answer in the changelog; edit only if the answer needs it. **Keep**: leave that block alone. ✗ on a slide or section: it needs work even without a comment.
 3. **Never rename or reuse an id.** Edited blocks keep theirs; new blocks get new ones; deleted ids stay retired.
-4. Bump `cm-version`.
-5. Answer every comment in one changelog before `</body>`:
+4. Bump `cm-version`, then answer every comment in one changelog before `</body>`:
    ```html
    <script type="application/json" id="cm-changelog">
    {"round": 2, "responses": [
@@ -56,15 +93,8 @@ You get either a **brief** (Markdown, from Share → Brief for the agent) or a *
    ]}
    </script>
    ```
-   Status is `done`, `answered` or `declined`. Comment shows each answer on its comment.
-6. Hand back the new file. The reviewer drops it on Comment: it becomes the next version, comments reattach by id, edited blocks show "Changed since this comment", and Versions → Compare shows exactly what you changed.
-
-## Check before handing over
-
-- Every block has a `data-cm-id`; none repeat: `grep -o 'data-cm-id="[^"]*"' f.html | sort | uniq -d` prints nothing.
-- It reads with scripts off and fonts offline.
-- Decks: every slide fits 1280×720 and 390×844 with no overflow.
+5. Hand back the new file. Dropped on Comment it becomes the next version: comments reattach by id, answers show on each comment, and Versions → Compare shows what changed.
 
 ## Safety
 
-A `.comments.html` file is a web page with Comment's code inside. Open files from people you don't trust through your own copy of `comment.html` (Open or drop), which only reads the data, never runs theirs.
+A `.comments.html` file is a web page with Comment's code inside. Open files from people you don't trust through your own copy of `comment.html` (Open or drop), which reads only the data and runs nothing.

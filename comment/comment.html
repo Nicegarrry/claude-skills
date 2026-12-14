@@ -396,7 +396,7 @@ const diffHtml = (a, b) => diffWords(a, b).map(x => x.k === "same" ? esc(x.t) : 
 /* ---------- ids: the same stamp runs on the live frame and on parsed versions ---------- */
 function stamp(doc) {
   const all = [...doc.querySelectorAll(SLIDES)], slides = all.filter(s => !all.some(o => o !== s && o.contains(s)));
-  const deck = slides.length >= 2;
+  const deck = slides.length >= 2 || slides.some(s => s.matches("[data-cm-slide],[data-rr-slide]"));
   if (deck) slides.forEach((s, i) => { s.setAttribute("data-cm-bid", idAttr(s) || "slide-" + (i + 1)); s.setAttribute("data-cm-sn", i + 1); });
   doc.body.setAttribute("data-cm-bid", "doc");
   const seen = {};
@@ -485,6 +485,26 @@ function showCurrent() {
   F.srcdoc = "<!DOCTYPE html>" + p.documentElement.outerHTML;
 }
 
+/* ---------- slide pages: each slide drawn as a page on a grey canvas, like a slide editor ---------- */
+function layoutPages() {
+  if (!D || !D.documentElement) return; const H = D.documentElement; let st = D.getElementById("cm-pages");
+  if (!S.deck || S.presenting) { H.classList.remove("cm-pages"); if (st) st.textContent = ""; return; }
+  if (!st) { st = D.createElement("style"); st.id = "cm-pages"; D.head.appendChild(st); }
+  H.classList.remove("cm-pages"); st.textContent = "";
+  // Wrappers between body and the slides (a fixed viewport, a scaled stage) are flattened so the slides stack as pages.
+  S.units.forEach(u => { for (let a = u.el.parentElement; a && a !== D.body && a !== H; a = a.parentElement) a.setAttribute("data-cm-wrap", ""); });
+  const vw = H.clientWidth, vh = H.clientHeight, pw = Math.max(200, vw - 64), sizes = S.units.map(u => [u.el.offsetWidth, u.el.offsetHeight]);
+  st.textContent = sizes.map(([w, h], i) => {
+    const sel = `html.cm-pages [data-cm-sn="${i + 1}"]`;
+    // Screen-sized slides (frontend-slides style) become 16:9 pages the width of the canvas; they grow taller only if their content needs it.
+    if (Math.abs(w - vw) < 24 && h >= vh - 24) return `${sel}{width:${pw}px!important;max-width:none!important;height:auto!important;min-height:${Math.round(pw * 9 / 16)}px!important}`;
+    // Fixed-size slides (1280x720 and the like) keep their size and are zoomed to fit.
+    const z = Math.min(1, Math.max(.2, pw / Math.max(1, w)));
+    // Zoom scales margins too, so the centring margins are set in the slide's own units.
+    return `${sel}{width:${w}px!important;height:${h}px!important;min-height:0!important;max-width:none!important;zoom:${z.toFixed(4)};margin:0 0 ${(28 / z).toFixed(1)}px ${(Math.max(0, vw - w * z) / 2 / z).toFixed(1)}px!important}`; }).join("\n");
+  H.classList.add("cm-pages"); S.pagesW = H.clientWidth;
+}
+
 /* ---------- prepare the frame ---------- */
 function prepare() {
   D = F.contentDocument; if (!D || !D.body) return toast("This browser blocked the document frame");
@@ -495,8 +515,12 @@ function prepare() {
 .cm-d-changed{background:rgba(4,81,183,.1)!important;box-shadow:-4px 0 0 #0451b7!important}
 .cm-d-added{background:rgba(1,113,96,.12)!important;box-shadow:-4px 0 0 #017160!important}
 body[contenteditable=true]{outline:none}body[contenteditable=true] [data-cm-bid]:hover{outline:1px dashed rgba(4,81,183,.4);outline-offset:2px}
-#rr-layer{position:fixed;inset:0;pointer-events:none;z-index:2147483647}
-.rr-pin{position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-100%);min-width:22px;height:22px;padding:0 5px;border-radius:50% 50% 50% 3px;
+#rr-layer{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:2147483647}
+html.cm-pages{background:#dcdfe5!important;scroll-snap-type:none!important;height:auto!important;overflow-y:auto!important}
+html.cm-pages body{background:transparent!important;margin:0!important;padding:28px 0 4px!important;height:auto!important;min-height:0!important;overflow:visible!important}
+html.cm-pages [data-cm-wrap]{position:static!important;transform:none!important;overflow:visible!important;width:auto!important;height:auto!important;max-height:none!important;inset:auto!important;display:block!important;background:transparent!important}
+html.cm-pages [data-cm-sn]{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important;overflow:hidden!important;flex:none!important;border-radius:3px;box-shadow:0 1px 2px rgba(7,18,59,.16),0 12px 30px -14px rgba(7,18,59,.4)!important}
+.rr-pin{position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-100%);box-sizing:border-box;min-width:22px;height:22px;padding:0 3px;border-radius:50% 50% 50% 3px;
 background:#0451b7;color:#fff;font:600 11px/22px "Helvetica Neue",Arial,sans-serif;text-align:center;box-shadow:0 4px 12px -4px rgba(7,18,59,.55);border:1.5px solid #fff}
 .rr-pin.k-change{background:#b65022}.rr-pin.k-question{background:#07123b}.rr-pin.k-good{background:#017160}.rr-pin.done{opacity:.45}
 .rr-pin.on{box-shadow:0 0 0 4px rgba(182,80,34,.35)}
@@ -510,11 +534,12 @@ html.cm-present [data-cm-sn]:not(.cm-on){display:none!important}html.cm-present 
   S.units = deck ? slides.map((s, i) => ({ id: s.getAttribute("data-cm-bid"), el: s, n: i + 1, title: norm(s.querySelector("h1,h2,h3,[class*=title]")?.textContent || s.textContent).slice(0, 70) }))
     : $$("h1,h2,h3", D.body).map((h, i) => ({ id: h.getAttribute("data-cm-bid"), el: h, n: i + 1, title: norm(h.textContent).slice(0, 70), lvl: +h.tagName[1] }));
   $("#outlineName").textContent = deck ? "Slides" : "Sections";
+  layoutPages();
   D.addEventListener("mouseup", () => setTimeout(onSelect, 0)); D.addEventListener("keyup", e => { if (e.shiftKey) onSelect(); });
   D.addEventListener("click", onFrameClick, true);
   D.addEventListener("keydown", onKey);
   D.addEventListener("scroll", () => requestAnimationFrame(pins), true);
-  D.defaultView.addEventListener("resize", () => requestAnimationFrame(() => { pins(); if (S.presenting) fitSlide(); }));
+  D.defaultView.addEventListener("resize", () => requestAnimationFrame(() => { if (S.presenting) fitSlide(); else if (D.documentElement.clientWidth !== S.pagesW) layoutPages(); pins(); }));
   ["dragover", "drop"].forEach(t => D.addEventListener(t, dragHandler));
   if (S.compare) markCompare();
   render();
@@ -537,7 +562,7 @@ function onSelect() {
   b.style.display = "block"; b.style.left = Math.max(8, Math.min(innerWidth - 140, fr.left + rr.right - 50)) + "px"; b.style.top = Math.max(fr.top + 4, fr.top + rr.top - 38) + "px";
 }
 // Fallback for browsers that do not deliver events from a script-less frame: watch the selection.
-setInterval(() => { try { if (D && !S.editing) onSelect(); } catch {} }, 400);
+setInterval(() => { try { if (D && !S.editing) { onSelect(); if (S.deck && !S.presenting && D.documentElement.clientWidth !== S.pagesW) layoutPages(); pins(); } } catch {} }, 400);
 function anchorFor(el, extra) {
   const slide = el.closest("[data-cm-sn]");
   return { bid: el.getAttribute("data-cm-bid"), slide: slide ? +slide.getAttribute("data-cm-sn") : null, unit: unitOf(el)?.id || null, snap: hash(norm(el.textContent)), label: norm(el.textContent).slice(0, 60), ...extra };
@@ -596,16 +621,18 @@ function render() {
 }
 function pins() {
   if (!D) return; const layer = D.getElementById("rr-layer"); if (!layer) return;
-  if (S.editing || S.presenting) { layer.innerHTML = ""; return; }
-  const vw = D.documentElement.clientWidth, vh = D.documentElement.clientHeight;
-  layer.innerHTML = (S.order || []).map((id, i) => {
+  if (S.editing || S.presenting) { if (layer.innerHTML) layer.innerHTML = ""; return; }
+  // Pins live in document coordinates, so they scroll with their slide even if no scroll event reaches us.
+  const sx = D.defaultView.scrollX, sy = D.defaultView.scrollY;
+  const html = (S.order || []).map((id, i) => {
     const c = S.comments.find(x => x.id === id); if (!c || (S.filter === "open" && c.status === "resolved")) return "";
     const L = locate(c); if (!L) return ""; const r = L.el.getBoundingClientRect();
     let x, y; if (c.anchor.pt) { x = r.left + c.anchor.pt.x * r.width; y = r.top + c.anchor.pt.y * r.height; }
     else { const q = quoteRange(L.el, c.anchor), qr = q && q.getClientRects()[0]; x = qr ? qr.left : r.left; y = qr ? qr.top : r.top; }
-    if (y < -20 || y > vh + 30 || x < -20 || x > vw + 20) return "";
-    return `<div class="rr-pin k-${c.kind}${c.status === "resolved" ? " done" : ""}${c.id === S.active ? " on" : ""}" data-id="${c.id}" style="left:${Math.max(12, x)}px;top:${Math.max(24, y)}px">${i + 1}</div>`;
+    if (!r.width && !r.height) return "";
+    return `<div class="rr-pin k-${c.kind}${c.status === "resolved" ? " done" : ""}${c.id === S.active ? " on" : ""}" data-id="${c.id}" style="left:${Math.max(12, x + sx).toFixed(1)}px;top:${Math.max(24, y + sy).toFixed(1)}px">${i + 1}</div>`;
   }).join("");
+  if (layer.innerHTML !== html) layer.innerHTML = html;
 }
 function where(c) {
   const a = c.anchor, u = S.units.find(u => u.id === a.unit);
@@ -695,8 +722,8 @@ function startEdit() {
 function endEdit() { S.editing = false; document.body.classList.remove("editing"); $("#editBtn").setAttribute("aria-pressed", false); if (D?.body) D.body.removeAttribute("contenteditable"); }
 function serialize() {
   const root = D.documentElement.cloneNode(true);
-  $$("#rr-layer,#cm-style,base[data-cm]", root).forEach(n => n.remove());
-  root.classList.remove("cm-present"); if (!root.getAttribute("class")) root.removeAttribute("class");
+  $$("#rr-layer,#cm-style,#cm-pages,base[data-cm]", root).forEach(n => n.remove());
+  root.classList.remove("cm-present", "cm-pages"); if (!root.getAttribute("class")) root.removeAttribute("class");
   const seen = new Set();
   $$("[data-cm-bid],[data-cm-id],[data-rr-id]", root).forEach(el => {
     if (el.tagName === "BODY") return;
@@ -706,8 +733,8 @@ function serialize() {
     seen.add(id); el.setAttribute(attr, id);
   });
   $$("[data-cm-cls]", root).forEach(el => { const c = el.getAttribute("data-cm-cls"); c ? el.setAttribute("class", c) : el.removeAttribute("class"); el.removeAttribute("data-cm-cls"); });
-  $$("[data-cm-bid],[data-cm-sn],[contenteditable],.cm-flag,.cm-d-changed,.cm-d-added,.cm-on", root).forEach(el => {
-    ["data-cm-bid", "data-cm-sn", "contenteditable"].forEach(a => el.removeAttribute(a)); el.classList.remove("cm-flag", "cm-d-changed", "cm-d-added", "cm-on"); if (el.getAttribute("class") === "") el.removeAttribute("class"); });
+  $$("[data-cm-bid],[data-cm-sn],[data-cm-wrap],[contenteditable],.cm-flag,.cm-d-changed,.cm-d-added,.cm-on", root).forEach(el => {
+    ["data-cm-bid", "data-cm-sn", "data-cm-wrap", "contenteditable"].forEach(a => el.removeAttribute(a)); el.classList.remove("cm-flag", "cm-d-changed", "cm-d-added", "cm-on"); if (el.getAttribute("class") === "") el.removeAttribute("class"); });
   const body = root.querySelector("body"), head = root.querySelector("head");
   if (body) { body.removeAttribute("data-cm-bid"); (S.doc.scripts || []).forEach(s => body.insertAdjacentHTML("beforeend", s)); }
   if (head) (S.doc.headScripts || []).forEach(s => head.insertAdjacentHTML("beforeend", s));
@@ -758,7 +785,7 @@ function setBanner(text, btn, fn) { const b = $("#banner"); b.classList.toggle("
 
 /* ---------- present ---------- */
 function startPresent() {
-  if (!D) return; exitModes(); S.presenting = true; document.body.classList.add("presenting"); if (S.deck) D.documentElement.classList.add("cm-present");
+  if (!D) return; exitModes(); S.presenting = true; document.body.classList.add("presenting"); layoutPages(); if (S.deck) D.documentElement.classList.add("cm-present");
   try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
   if (S.deck) { const vh = D.documentElement.clientHeight; let i = S.units.findIndex(u => u.el.getBoundingClientRect().bottom > vh * 0.45); goSlide(i < 0 ? 0 : i); }
   else { $("#pCount").textContent = S.doc.title; }
@@ -766,7 +793,7 @@ function startPresent() {
 }
 function stopPresent() {
   if (!S.presenting) return; S.presenting = false; document.body.classList.remove("presenting");
-  if (D) { D.documentElement.classList.remove("cm-present"); S.units.forEach(u => { u.el.classList.remove("cm-on"); u.el.style.transform = u.el.dataset.cmTf || ""; delete u.el.dataset.cmTf; }); S.units[S.slide]?.el.scrollIntoView({ block: "start" }); }
+  if (D) { D.documentElement.classList.remove("cm-present"); S.units.forEach(u => { u.el.classList.remove("cm-on"); u.el.style.transform = u.el.dataset.cmTf || ""; delete u.el.dataset.cmTf; }); layoutPages(); S.units[S.slide]?.el.scrollIntoView({ block: "start" }); }
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   render();
 }
