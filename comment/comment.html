@@ -72,13 +72,28 @@ body.pin #pinCatch{display:block}
 #banner button{min-height:26px;padding:2px 10px;font-size:12px;background:transparent;color:#fff;border-color:#2a3f78}
 #banner .sp{flex:1}
 /* present */
-#presentBar{display:none;position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(7,18,59,.86);color:#fff;border-radius:999px;padding:5px 8px;gap:6px;align-items:center;font-size:13px;opacity:.25;transition:opacity .24s}
+#presentBar{display:none;position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(7,18,59,.86);color:#fff;border-radius:999px;padding:5px 8px;gap:6px;align-items:center;font-size:13px;opacity:0;transition:opacity .3s}
+body.bar-on #presentBar{opacity:1}
 #presentBar:hover{opacity:1}
 #presentBar button{background:transparent;border:0;color:#fff;min-height:30px;padding:2px 10px}
 body.presenting header,body.presenting #editbar,body.presenting aside{display:none}
 body.presenting main{grid-template-columns:1fr}
 body.presenting #stage{background:#040923}
 body.presenting #presentBar{display:flex}
+body.presenting #banner{display:none}
+/* slide navigation, hover chip, verdict */
+#slideNav{position:absolute;right:16px;bottom:14px;z-index:4;display:none;align-items:center;gap:2px;background:rgba(255,255,255,.95);border:1px solid var(--rule);border-radius:999px;padding:3px;box-shadow:0 4px 14px -8px rgba(7,18,59,.4);font-size:12.5px;color:var(--ink-3)}
+body.deck.loaded:not(.presenting) #slideNav{display:flex}
+#slideNav button{border:0;background:transparent;min-height:30px;padding:2px 11px;border-radius:999px;font-size:15px}
+#slideNav button:hover{background:var(--field)}
+#slideNav span{min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
+#hoverChip{position:fixed;z-index:35;display:none;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:3px 11px;min-height:26px;font-size:12px;box-shadow:var(--shadow-pop)}
+#verdict{display:flex;align-items:center;gap:6px}
+#verdict i{display:none;width:8px;height:8px;border-radius:50%}
+#verdict.v-approve i,#verdict.v-changes i,#verdict.v-rework i{display:inline-block}
+#verdict.v-approve i{background:var(--green)}#verdict.v-changes i{background:var(--accent)}#verdict.v-rework i{background:var(--rust)}
+#verdictPop{min-width:220px}
+#moreWrap{display:none}
 /* panel */
 aside{border-left:1px solid var(--rule);background:var(--card);display:grid;grid-template-rows:auto auto 1fr auto;min-height:0}
 .tabs{display:flex;gap:16px;padding:0 16px;border-bottom:1px solid var(--rule)}
@@ -114,6 +129,9 @@ ins{background:var(--green-tint);color:var(--green);text-decoration:none}
 .acts input{flex:1;min-width:0;border:1px solid var(--rule);border-radius:7px;padding:3px 8px;font-size:12.5px}
 .row-i{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--field);cursor:pointer}
 .row-i:hover{background:var(--field)}
+.row-i.th{grid-template-columns:22px 120px minmax(0,1fr) auto}
+.thumb{display:block;width:120px;border-radius:3px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--rule);position:relative}
+.thumb iframe{border:0;transform-origin:0 0;pointer-events:none;position:absolute;left:0;top:0}
 .row-i .n{font-family:var(--serif);color:var(--ink-4);text-align:right}
 .row-i .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
 .row-i .t small{color:var(--ink-3);margin-left:6px}
@@ -134,9 +152,9 @@ footer{border-top:1px solid var(--rule);padding:10px 16px;font-size:12px;color:v
 #bubble{position:fixed;z-index:40;display:none;background:var(--focal);color:#fff;border:0;border-radius:999px;padding:5px 12px;min-height:30px;box-shadow:var(--shadow-pop);font-size:13px}
 #composer{position:fixed;z-index:50;width:340px;max-width:calc(100vw - 16px);background:rgba(255,255,255,.98);border:1px solid var(--rule);border-radius:14px;box-shadow:var(--shadow-pop);padding:12px;display:none}
 #composer .kinds{display:flex;gap:4px;margin-bottom:8px}
-#composer .kinds button{flex:1;min-height:30px;padding:3px 6px;font-size:12.5px}
+#composer .kinds button{flex:1;min-height:26px;padding:2px 6px;font-size:12px;border-color:transparent;background:var(--field)}
 #composer textarea,#composer input{width:100%;border:1px solid var(--rule);border-radius:8px;padding:8px;resize:vertical;background:#fff}
-#composer textarea{min-height:76px}
+#composer textarea{min-height:58px}
 #composer .q{font-size:12.5px;color:var(--ink-3);border-left:2px solid var(--accent-soft);padding-left:8px;margin-bottom:8px;max-height:4.5em;overflow:hidden}
 #composer .row{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;align-items:center}
 #composer .as{flex:1;font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:4px;min-width:0}
@@ -144,6 +162,8 @@ footer{border-top:1px solid var(--rule);padding:10px 16px;font-size:12px;color:v
 #replaceRow{margin-top:6px;display:none}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--focal);color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;opacity:0;transition:opacity .24s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
+#toast.act{pointer-events:auto}
+#toast button{background:transparent;color:#b0d3f0;border:0;min-height:0;padding:0 0 0 10px;font-weight:600}
 dialog{border:1px solid var(--rule);border-radius:16px;box-shadow:var(--shadow-pop);padding:18px;width:min(760px,94vw)}
 dialog::backdrop{background:rgba(7,18,59,.25)}
 dialog h2{font-family:var(--serif);font-weight:500;color:var(--focal);margin:0 0 8px;font-size:20px}
@@ -152,25 +172,29 @@ dialog textarea{width:100%;height:56vh;font:12.5px/1.5 ui-monospace,Menlo,monosp
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:860px){
-  header{flex-wrap:wrap;padding:8px 10px;gap:6px}
-  #docTitle{order:9;flex-basis:100%}
-  main{grid-template-columns:1fr;grid-template-rows:58vh 1fr}
-  aside{border-left:0;border-top:1px solid var(--rule)}
+  header{padding:6px 8px;gap:6px}
+  .brand,#verdictWrap,#pinBtn,#editBtn,#presentBtn,#openBtn{display:none}
+  #moreWrap{display:block}
+  #who span{display:none}
+  main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  aside{border-left:0;border-top:1px solid var(--rule);grid-template-rows:auto}
+  aside .tools,aside #list,aside footer{display:none}
+  body.sheet aside{grid-template-rows:auto auto 1fr auto;height:62vh}
+  body.sheet aside .tools,body.sheet aside #list,body.sheet aside footer{display:flex}
+  .tabs{justify-content:space-around}
   .hide-sm{display:none}
-  button{min-height:40px}
 }
+@media (pointer:coarse){button,select,#slideNav button,.acts button,.marks button{min-height:44px}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><b></b>Comment</div>
   <div id="docTitle">Nothing open</div>
-  <select id="verdict" title="Overall verdict" disabled>
-    <option value="">Verdict…</option>
-    <option value="approve">Approve</option>
-    <option value="changes">Approve with changes</option>
-    <option value="rework">Needs rework</option>
-  </select>
+  <div class="rel" id="verdictWrap">
+    <button id="verdict" title="Overall verdict" disabled><i></i><span>Verdict</span> ▾</button>
+    <div class="pop" id="verdictPop"><button data-v="approve">Approve</button><button data-v="changes">Approve with changes</button><button data-v="rework">Needs rework</button><hr><button data-v="">No verdict yet</button></div>
+  </div>
   <div class="rel">
     <button id="who" title="Your name on comments and edits"><i>?</i><span>Add your name</span></button>
     <div class="pop" id="namePop"><label for="nameIn">Your name, shown on every comment, reply and edit</label><input id="nameIn" maxlength="40" placeholder="e.g. Nick" autocomplete="name"><div class="row"><button class="primary" id="nameOk">Done</button></div></div>
@@ -179,6 +203,10 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
   <button id="editBtn" aria-pressed="false" title="Edit the text directly (E)" disabled>Edit</button>
   <button id="presentBtn" title="Present (F)" disabled>Present</button>
   <button id="openBtn" class="hide-sm">Open</button>
+  <div class="rel" id="moreWrap">
+    <button id="moreBtn" title="More" aria-label="More">⋯</button>
+    <div class="pop" id="morePop"><button data-m="pin">Pin a comment</button><button data-m="edit">Edit the text</button><button data-m="present">Present</button><hr><button data-m="approve">Verdict: Approve</button><button data-m="changes">Verdict: Approve with changes</button><button data-m="rework">Verdict: Needs rework</button><hr><button data-m="open">Open a file</button></div>
+  </div>
   <div class="rel">
     <button id="shareBtn" class="primary" disabled>Share ▾</button>
     <div class="pop" id="shareMenu">
@@ -216,7 +244,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
           <button id="sampleBtn">Try the sample deck</button>
         </div>
         <ul>
-          <li>Select text to comment, suggest a change or ask a question. <kbd>P</kbd> pins a comment anywhere.</li>
+          <li>Point at anything and click <b>Comment on…</b>, or select text to suggest a change or ask a question. <kbd>P</kbd> pins a comment on a spot.</li>
           <li><kbd>E</kbd> edits the text in place. Every save is a version you can compare or restore.</li>
           <li>Mark each slide or section ✓ or ✗, set a verdict, and <kbd>F</kbd> presents.</li>
           <li>Share saves one file with everything inside, or a brief your agent can act on. You can also paste HTML or Markdown here.</li>
@@ -225,6 +253,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
     </div>
     <iframe id="frame" title="Document" sandbox="allow-same-origin"></iframe>
     <div id="pinCatch"><span>Click where the comment goes · Esc to cancel</span></div>
+    <div id="slideNav"><button id="navPrev" title="Previous slide" aria-label="Previous slide">‹</button><span id="navN"></span><button id="navNext" title="Next slide" aria-label="Next slide">›</button></div>
     <div id="presentBar"><button id="pPrev" title="Previous">‹</button><span id="pCount"></span><button id="pNext" title="Next">›</button><button id="pExit" title="Exit (Esc)">Exit</button></div>
   </section>
   <aside>
@@ -242,6 +271,7 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
     <footer><span id="progLabel">0 of 0 marked</span><span class="prog" id="prog"></span></footer>
   </aside>
 </main>
+<button id="hoverChip"></button>
 <button id="bubble">+ Comment <kbd style="color:#b0d3f0;border-color:#2a3f78">C</kbd></button>
 <div id="composer" role="dialog" aria-label="New comment">
   <div class="kinds" id="kinds">
@@ -392,11 +422,17 @@ function diffWords(before, after) {
   return r;
 }
 const diffHtml = (a, b) => diffWords(a, b).map(x => x.k === "same" ? esc(x.t) : `<${x.k}>${esc(x.t)}</${x.k}>`).join("");
+// A rewritten sentence reads better as old then new than as interleaved words.
+function changeHtml(b, a) {
+  if (b === a) return esc(a) + " <small>(formatting)</small>";
+  const d = diffWords(b, a), same = d.filter(x => x.k === "same").reduce((n, x) => n + x.t.trim().length, 0);
+  return same / Math.max(b.length, a.length, 1) < .4 ? `<del>${esc(b)}</del><br><ins>${esc(a)}</ins>` : diffHtml(b, a);
+}
 
 /* ---------- ids: the same stamp runs on the live frame and on parsed versions ---------- */
 function stamp(doc) {
   const all = [...doc.querySelectorAll(SLIDES)], slides = all.filter(s => !all.some(o => o !== s && o.contains(s)));
-  const deck = slides.length >= 2;
+  const deck = slides.length >= 2 || slides.some(s => s.matches("[data-cm-slide],[data-rr-slide]"));
   if (deck) slides.forEach((s, i) => { s.setAttribute("data-cm-bid", idAttr(s) || "slide-" + (i + 1)); s.setAttribute("data-cm-sn", i + 1); });
   doc.body.setAttribute("data-cm-bid", "doc");
   const seen = {};
@@ -462,7 +498,7 @@ function openDoc(source, name, fmt, room) {
   if (name === "sample" && !S.comments.length) seedSample();
   document.body.classList.add("loaded");
   ["verdict", "pinBtn", "editBtn", "presentBtn", "shareBtn"].forEach(id => $("#" + id).disabled = false);
-  $("#verdict").value = S.verdict;
+  showVerdict();
   showCurrent();
 }
 function pushVersion(source, fmt, by, label, author) {
@@ -485,6 +521,34 @@ function showCurrent() {
   F.srcdoc = "<!DOCTYPE html>" + p.documentElement.outerHTML;
 }
 
+/* ---------- slide pages: each slide drawn as a page on a grey canvas, like a slide editor ---------- */
+function layoutPages() {
+  if (!D || !D.documentElement) return; const H = D.documentElement; let st = D.getElementById("cm-pages");
+  if (!S.deck || S.presenting) { H.classList.remove("cm-pages"); if (st) st.textContent = ""; return; }
+  if (!st) { st = D.createElement("style"); st.id = "cm-pages"; D.head.appendChild(st); }
+  H.classList.remove("cm-pages"); st.textContent = "";
+  // Wrappers between body and the slides (a fixed viewport, a scaled stage) are flattened so the slides stack as pages.
+  S.units.forEach(u => { for (let a = u.el.parentElement; a && a !== D.body && a !== H; a = a.parentElement) a.setAttribute("data-cm-wrap", ""); });
+  // Every slide keeps one design size (screen-sized decks are laid out at 1280x720) and is zoomed to the canvas, so it looks the same at any window size.
+  const vw = H.clientWidth, pw = Math.max(200, vw - 64), sizes = S.units.map(u => S.fluid ? [1280, 720] : [u.el.offsetWidth || 1280, u.el.offsetHeight || 720]);
+  S.sizes = sizes;
+  st.textContent = sizes.map(([w, h], i) => {
+    const sel = `html.cm-pages [data-cm-sn="${i + 1}"]`;
+    const z = Math.min(1, Math.max(.2, pw / Math.max(1, w)));
+    // Zoom scales margins too, so the centring margins are set in the slide's own units.
+    return `${sel}{width:${w}px!important;height:${h}px!important;min-height:0!important;max-width:none!important;zoom:${z.toFixed(4)};margin:0 0 ${(28 / z).toFixed(1)}px ${(Math.max(0, vw - w * z) / 2 / z).toFixed(1)}px!important}`; }).join("\n");
+  H.classList.add("cm-pages"); S.pagesW = H.clientWidth;
+}
+
+// Screen-sized decks (100vh slides, vw type) are laid out at 1280x720: viewport units become pixels while reviewing, and are put back on save.
+function fixViewportUnits() {
+  const U = { vh: 7.2, vw: 12.8, vmin: 7.2, vmax: 12.8 }, has = /\d(?:d|s|l)?(?:vh|vw|vmin|vmax)\b/, re = /(-?(?:\d+\.?\d*|\.\d+))(?:d|s|l)?(vh|vw|vmin|vmax)\b/g;
+  const fix = t => t.replace(re, (_, n, u) => +(n * U[u]).toFixed(2) + "px");
+  $$("style", D).forEach(st => { if ((st.id || "").startsWith("cm-")) return; const t = st.textContent; if (!has.test(t)) return; st.setAttribute("data-cm-css", S.cssOrig.push(t) - 1); st.textContent = fix(t); });
+  $$("[style]", D.body).forEach(e => { const t = e.getAttribute("style"); if (has.test(t)) { e.setAttribute("data-cm-style", t); e.setAttribute("style", fix(t)); } });
+  S.fluid = true;
+}
+
 /* ---------- prepare the frame ---------- */
 function prepare() {
   D = F.contentDocument; if (!D || !D.body) return toast("This browser blocked the document frame");
@@ -495,11 +559,21 @@ function prepare() {
 .cm-d-changed{background:rgba(4,81,183,.1)!important;box-shadow:-4px 0 0 #0451b7!important}
 .cm-d-added{background:rgba(1,113,96,.12)!important;box-shadow:-4px 0 0 #017160!important}
 body[contenteditable=true]{outline:none}body[contenteditable=true] [data-cm-bid]:hover{outline:1px dashed rgba(4,81,183,.4);outline-offset:2px}
-#rr-layer{position:fixed;inset:0;pointer-events:none;z-index:2147483647}
-.rr-pin{position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-100%);min-width:22px;height:22px;padding:0 5px;border-radius:50% 50% 50% 3px;
+#rr-layer{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;pointer-events:none;z-index:2147483647}
+html.cm-pages{background:#dcdfe5!important;scroll-snap-type:none!important;height:auto!important;overflow-y:auto!important}
+html.cm-pages body{background:transparent!important;margin:0!important;padding:28px 0 4px!important;height:auto!important;min-height:0!important;overflow:visible!important}
+html.cm-pages [data-cm-wrap]{position:static!important;transform:none!important;overflow:visible!important;width:auto!important;height:auto!important;max-height:none!important;inset:auto!important;display:block!important;background:transparent!important}
+html.cm-pages [data-cm-sn]{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important;overflow:hidden!important;flex:none!important;border-radius:3px;box-shadow:0 1px 2px rgba(7,18,59,.16),0 12px 30px -14px rgba(7,18,59,.4)!important}
+.rr-pin{position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-100%);box-sizing:border-box;min-width:22px;height:22px;padding:0 3px;border-radius:50% 50% 50% 3px;
 background:#0451b7;color:#fff;font:600 11px/22px "Helvetica Neue",Arial,sans-serif;text-align:center;box-shadow:0 4px 12px -4px rgba(7,18,59,.55);border:1.5px solid #fff}
-.rr-pin.k-change{background:#b65022}.rr-pin.k-question{background:#07123b}.rr-pin.k-good{background:#017160}.rr-pin.done{opacity:.45}
-.rr-pin.on{box-shadow:0 0 0 4px rgba(182,80,34,.35)}
+.rr-mark{position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);box-sizing:border-box;min-width:18px;height:18px;padding:0 4px;border-radius:9px;
+background:#0451b7;color:#fff;font:600 10.5px/15px "Helvetica Neue",Arial,sans-serif;text-align:center;border:1.5px solid #fff;box-shadow:0 2px 6px -2px rgba(7,18,59,.5)}
+.rr-pin.k-change,.rr-mark.k-change{background:#b65022}.rr-pin.k-question,.rr-mark.k-question{background:#07123b}.rr-pin.k-good,.rr-mark.k-good{background:#017160}
+.rr-pin.done,.rr-mark.done{background:#8a9bb0!important;opacity:.6}
+.rr-pin.on,.rr-mark.on{box-shadow:0 0 0 4px rgba(182,80,34,.35);opacity:1}
+.cm-sno{position:absolute;font:600 11px/1 "Helvetica Neue",Arial,sans-serif;color:#6b7484;pointer-events:none}
+.cm-hover{outline:1.5px solid rgba(4,81,183,.55)!important;outline-offset:3px}
+html.cm-present.cm-fluid [data-cm-sn]{width:1280px!important;height:720px!important;min-height:0!important}
 html.cm-present{scroll-snap-type:none!important;overflow:hidden!important}html.cm-present body{overflow:hidden!important}
 html.cm-present [data-cm-sn]:not(.cm-on){display:none!important}html.cm-present #rr-layer{display:none}`;
   D.head.appendChild(st);
@@ -510,11 +584,17 @@ html.cm-present [data-cm-sn]:not(.cm-on){display:none!important}html.cm-present 
   S.units = deck ? slides.map((s, i) => ({ id: s.getAttribute("data-cm-bid"), el: s, n: i + 1, title: norm(s.querySelector("h1,h2,h3,[class*=title]")?.textContent || s.textContent).slice(0, 70) }))
     : $$("h1,h2,h3", D.body).map((h, i) => ({ id: h.getAttribute("data-cm-bid"), el: h, n: i + 1, title: norm(h.textContent).slice(0, 70), lvl: +h.tagName[1] }));
   $("#outlineName").textContent = deck ? "Slides" : "Sections";
+  document.body.classList.toggle("deck", deck);
+  S.fluid = false; S.cssOrig = [];
+  if (deck) { const H = D.documentElement, s0 = slides[0]; if (Math.abs(s0.offsetWidth - H.clientWidth) < 24 && s0.offsetHeight >= H.clientHeight - 24) fixViewportUnits(); }
+  D.documentElement.classList.toggle("cm-fluid", S.fluid);
+  layoutPages();
   D.addEventListener("mouseup", () => setTimeout(onSelect, 0)); D.addEventListener("keyup", e => { if (e.shiftKey) onSelect(); });
   D.addEventListener("click", onFrameClick, true);
+  D.addEventListener("mousemove", onHover, true); D.documentElement.addEventListener("mouseleave", () => hideHover(true));
   D.addEventListener("keydown", onKey);
   D.addEventListener("scroll", () => requestAnimationFrame(pins), true);
-  D.defaultView.addEventListener("resize", () => requestAnimationFrame(() => { pins(); if (S.presenting) fitSlide(); }));
+  D.defaultView.addEventListener("resize", () => requestAnimationFrame(() => { if (S.presenting) fitSlide(); else if (D.documentElement.clientWidth !== S.pagesW) layoutPages(); pins(); }));
   ["dragover", "drop"].forEach(t => D.addEventListener(t, dragHandler));
   if (S.compare) markCompare();
   render();
@@ -537,7 +617,7 @@ function onSelect() {
   b.style.display = "block"; b.style.left = Math.max(8, Math.min(innerWidth - 140, fr.left + rr.right - 50)) + "px"; b.style.top = Math.max(fr.top + 4, fr.top + rr.top - 38) + "px";
 }
 // Fallback for browsers that do not deliver events from a script-less frame: watch the selection.
-setInterval(() => { try { if (D && !S.editing) onSelect(); } catch {} }, 400);
+setInterval(() => { try { if (D && !S.editing) { onSelect(); if (S.deck && !S.presenting && D.documentElement.clientWidth !== S.pagesW) layoutPages(); pins(); } } catch {} }, 400);
 function anchorFor(el, extra) {
   const slide = el.closest("[data-cm-sn]");
   return { bid: el.getAttribute("data-cm-bid"), slide: slide ? +slide.getAttribute("data-cm-sn") : null, unit: unitOf(el)?.id || null, snap: hash(norm(el.textContent)), label: norm(el.textContent).slice(0, 60), ...extra };
@@ -557,7 +637,7 @@ $("#pinCatch").addEventListener("click", e => {
 $("#pinCatch").addEventListener("wheel", e => { D?.defaultView.scrollBy(0, e.deltaY); }, { passive: true });
 function onFrameClick(e) {
   if (S.editing) { if (e.target.closest?.("a[href]")) e.preventDefault(); return; }
-  const pin = e.target.closest?.(".rr-pin"); if (pin) { focusNote(pin.dataset.id, false); return; }
+  const pin = e.target.closest?.(".rr-pin,.rr-mark"); if (pin) { focusNote(pin.dataset.id, false); return; }
   if (e.target.closest?.("a[href]") && !e.target.closest("a").getAttribute("href").startsWith("#")) { e.preventDefault(); toast("Links are off while commenting"); return; }
   const blk = bidOf(e.target); if (blk && D.getSelection().isCollapsed) { const c = sorted().find(c => locate(c)?.el === blk); if (c) focusNote(c.id, false); }
 }
@@ -580,8 +660,14 @@ function quoteRange(el, a) {
 }
 function sorted() {
   if (!D) return S.comments;
-  const pos = new Map($$("[data-cm-bid]", D).map((b, i) => [b, i]));
-  return [...S.comments].sort((a, b) => (pos.get(locate(a)?.el) ?? 1e9) - (pos.get(locate(b)?.el) ?? 1e9) || a.ts - b.ts);
+  if ((S.presenting || S.editing) && S.order) return [...S.comments].sort((a, b) => (S.order.indexOf(a.id) + 1 || 1e9) - (S.order.indexOf(b.id) + 1 || 1e9));
+  const key = c => {
+    const L = locate(c); if (!L) return [1e9, 0, 0]; const r = L.el.getBoundingClientRect(), a = c.anchor; let y = r.top, x = r.left;
+    if (a.pt) { y += a.pt.y * r.height; x += a.pt.x * r.width; } else { const q = quoteRange(L.el, a)?.getClientRects()[0]; if (q) { y = q.top; x = q.left; } }
+    const sl = L.el.closest("[data-cm-sn]"); return [sl ? +sl.getAttribute("data-cm-sn") : 0, Math.round(y / 4), x];
+  };
+  const k = new Map(S.comments.map(c => [c, key(c)]));
+  return [...S.comments].sort((a, b) => { const p = k.get(a), q = k.get(b); return p[0] - q[0] || p[1] - q[1] || p[2] - q[2] || a.ts - b.ts; });
 }
 
 /* ---------- render ---------- */
@@ -596,20 +682,49 @@ function render() {
 }
 function pins() {
   if (!D) return; const layer = D.getElementById("rr-layer"); if (!layer) return;
-  if (S.editing || S.presenting) { layer.innerHTML = ""; return; }
-  const vw = D.documentElement.clientWidth, vh = D.documentElement.clientHeight;
-  layer.innerHTML = (S.order || []).map((id, i) => {
-    const c = S.comments.find(x => x.id === id); if (!c || (S.filter === "open" && c.status === "resolved")) return "";
-    const L = locate(c); if (!L) return ""; const r = L.el.getBoundingClientRect();
-    let x, y; if (c.anchor.pt) { x = r.left + c.anchor.pt.x * r.width; y = r.top + c.anchor.pt.y * r.height; }
-    else { const q = quoteRange(L.el, c.anchor), qr = q && q.getClientRects()[0]; x = qr ? qr.left : r.left; y = qr ? qr.top : r.top; }
-    if (y < -20 || y > vh + 30 || x < -20 || x > vw + 20) return "";
-    return `<div class="rr-pin k-${c.kind}${c.status === "resolved" ? " done" : ""}${c.id === S.active ? " on" : ""}" data-id="${c.id}" style="left:${Math.max(12, x)}px;top:${Math.max(24, y)}px">${i + 1}</div>`;
+  if (S.editing || S.presenting) { if (layer.innerHTML) layer.innerHTML = ""; return; }
+  // Pins live in document coordinates, so they scroll with their slide even if no scroll event reaches us.
+  const sx = D.defaultView.scrollX, sy = D.defaultView.scrollY, used = [];
+  let html = S.deck ? S.units.map(u => { const r = u.el.getBoundingClientRect(); return r.width ? `<div class="cm-sno" style="left:${(r.left + sx).toFixed(1)}px;top:${(r.top + sy - 16).toFixed(1)}px">${u.n}</div>` : ""; }).join("") : "";
+  html += (S.order || []).map((id, i) => {
+    const c = S.comments.find(x => x.id === id); if (!c) return "";
+    const L = locate(c); if (!L) return ""; const r = L.el.getBoundingClientRect(); if (!r.width && !r.height) return "";
+    const cls = `k-${c.kind}${c.status === "resolved" ? " done" : ""}${c.id === S.active ? " on" : ""}`;
+    if (c.anchor.pt) { const x = r.left + c.anchor.pt.x * r.width, y = r.top + c.anchor.pt.y * r.height;
+      return `<div class="rr-pin ${cls}" data-id="${c.id}" style="left:${Math.max(12, x + sx).toFixed(1)}px;top:${Math.max(24, y + sy).toFixed(1)}px">${i + 1}</div>`; }
+    // Text comments: the highlight is the mark. The number sits in the margin level with the line, never on the words.
+    const q = quoteRange(L.el, c.anchor), rects = q ? [...q.getClientRects()] : [], qr = rects[0] || r;
+    const slide = S.deck && L.el.closest("[data-cm-sn]"), col = slide || L.el.closest("ul,ol") || L.el, cr = col.getBoundingClientRect();
+    let x, y = qr.top + Math.min(qr.height, 36) / 2;
+    if (slide || cr.left > 30) x = cr.left - 15; else { const lr = rects[rects.length - 1] || r; x = lr.right + 11; y = lr.top + 4; }
+    while (used.some(([ux, uy]) => Math.abs(ux - x) < 19 && Math.abs(uy - y) < 19)) x -= 20;
+    used.push([x, y]);
+    return `<div class="rr-mark ${cls}" data-id="${c.id}" style="left:${Math.max(10, x + sx).toFixed(1)}px;top:${(y + sy).toFixed(1)}px">${i + 1}</div>`;
   }).join("");
+  if (layer.innerHTML !== html) layer.innerHTML = html;
+  navCount();
+}
+// What a person calls a block: "title", "bullet 3", "chart". Ids stay in the agent brief.
+function partName(el) {
+  if (!el || !D || el === D.body) return "";
+  if (el.hasAttribute("data-cm-sn")) return "slide";
+  const t = el.tagName.toUpperCase(), scope = el.closest("[data-cm-sn]") || D.body, cls = (el.getAttribute("class") || "") + " " + (el.getAttribute("data-cm-bid") || "");
+  if (/^H[1-6]$/.test(t)) return scope.querySelector("h1,h2,h3,h4") === el ? "title" : "heading";
+  if (t === "LI") return "bullet " + ([...el.parentElement.children].filter(x => x.tagName === "LI").indexOf(el) + 1);
+  if (/kicker|eyebrow|overline/i.test(cls)) return "label";
+  if (/source/i.test(cls) || /^source\b/i.test(norm(el.textContent))) return "source";
+  if (/so-?what|takeaway/i.test(cls)) return "so-what";
+  if (t === "IMG") return "image";
+  if (t === "TABLE" || el.closest("table")) return "table";
+  if (t === "SVG" || t === "FIGURE" || el.getAttribute("role") === "img" || /chart|bars|graph/i.test(cls)) return "chart";
+  if (t === "BLOCKQUOTE") return "quote";
+  if (t === "PRE") return "code";
+  if (t === "P") { const ps = [...scope.querySelectorAll("p")].filter(x => !/kicker|eyebrow|source|so-?what/i.test(x.className)); return ps.length > 1 ? "paragraph " + (ps.indexOf(el) + 1) : "text"; }
+  return "block";
 }
 function where(c) {
-  const a = c.anchor, u = S.units.find(u => u.id === a.unit);
-  return (S.deck ? (a.slide ? "Slide " + a.slide : "Deck") : (u ? "§ " + u.title.slice(0, 36) : "Top")) + (a.pt ? " · pin" : "") + " · " + a.bid;
+  const a = c.anchor, u = S.units.find(u => u.id === a.unit), L = D && locate(c), part = L ? partName(L.el) : "";
+  return (S.deck ? (a.slide ? "Slide " + a.slide : "Deck") : (u ? u.title.slice(0, 40) : "Top")) + (part && part !== "slide" ? " · " + part : "") + (a.pt ? " · pin" : "");
 }
 const when = ts => new Date(ts).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 function panel() {
@@ -621,17 +736,25 @@ function panel() {
   const T = $("#tools"), L = $("#list");
   if (S.tab === "outline") {
     T.innerHTML = `<span>${S.deck ? "Mark each slide" : "Mark each section"} ✓ good or ✗ needs work</span>`;
-    L.innerHTML = S.units.length ? S.units.map(u => { const n = S.comments.filter(c => c.anchor.unit === u.id && c.status !== "resolved").length, m = S.marks[u.id];
-      return `<div class="row-i" data-unit="${esc(u.id)}" style="${u.lvl > 1 ? `padding-left:${(u.lvl - 1) * 12 + 6}px` : ""}"><span class="n">${u.n}</span><span class="t">${esc(u.title) || "Untitled"}${n ? `<small>${n} open</small>` : ""}</span>
+    const openOn = u => S.comments.filter(c => c.anchor.unit === u.id && c.status !== "resolved").length;
+    // Thumbnails are live copies of each slide; when only marks change, update them in place so the thumbnails do not reload.
+    const tk = S.deck && D ? thumbKey() : "";
+    if (tk && L.dataset.k === tk) { S.units.forEach(u => { const row = L.querySelector(`[data-unit="${CSS.escape(u.id)}"]`); if (!row) return; const m = S.marks[u.id], n = openOn(u);
+      row.querySelector("[data-mark=ok]").className = m === "ok" ? "on-ok" : ""; row.querySelector("[data-mark=fix]").className = m === "fix" ? "on-fix" : ""; row.querySelector(".t small").textContent = n ? n + " open" : ""; }); return; }
+    L.dataset.k = tk;
+    L.innerHTML = S.units.length ? S.units.map(u => { const n = openOn(u), m = S.marks[u.id], th = tk && thumbSrc(u.n);
+      const [w, h] = (S.sizes || [])[u.n - 1] || [1280, 720], sc = 120 / w;
+      return `<div class="row-i${th ? " th" : ""}" data-unit="${esc(u.id)}" style="${u.lvl > 1 ? `padding-left:${(u.lvl - 1) * 12 + 6}px` : ""}"><span class="n">${u.n}</span>${th ? `<span class="thumb" style="height:${Math.round(h * sc)}px"><iframe sandbox="" tabindex="-1" aria-hidden="true" style="width:${w}px;height:${h}px;transform:scale(${sc.toFixed(4)})" srcdoc="${esc(th)}"></iframe></span>` : ""}<span class="t">${esc(u.title) || "Untitled"}<small>${n ? n + " open" : ""}</small></span>
       <span class="marks"><button data-mark="ok" class="${m === "ok" ? "on-ok" : ""}" title="Looks good">✓</button><button data-mark="fix" class="${m === "fix" ? "on-fix" : ""}" title="Needs work">✗</button></span></div>`; }).join("")
       : `<p class="hint">No ${S.deck ? "slides" : "headings"} found. Comments still work anywhere.</p>`;
     return;
   }
+  L.dataset.k = "";
   if (S.tab === "versions") {
     if (S.compare) {
       const ch = S.compare.changes, cnt = k => ch.filter(c => c.kind === k).length;
       T.innerHTML = `<span>v${S.compare.from} → v${cur().n}: ${cnt("changed")} changed, ${cnt("added")} added, ${cnt("removed")} removed</span><span class="sp"></span><button class="ghost" data-vact="endcmp">Done</button>`;
-      L.innerHTML = ch.length ? ch.map((c, i) => `<div class="chg" data-chg="${i}"><span class="k ${c.kind}">${c.kind}</span> <small style="color:var(--ink-4)">${esc(c.id)}</small><div>${c.kind === "changed" ? (c.before === c.after ? esc(c.after) + " <small>(formatting)</small>" : diffHtml(c.before, c.after)) : c.kind === "added" ? `<ins>${esc(c.after)}</ins>` : `<del>${esc(c.before)}</del>`}</div></div>`).join("") : `<p class="hint">No differences in the text.</p>`;
+      L.innerHTML = ch.length ? ch.map((c, i) => `<div class="chg" data-chg="${i}"><span class="k ${c.kind}">${c.kind}</span> <small style="color:var(--ink-3)">${esc(cmpWhere(c))}</small><div>${c.kind === "changed" ? changeHtml(c.before, c.after) : c.kind === "added" ? `<ins>${esc(c.after)}</ins>` : `<del>${esc(c.before)}</del>`}</div></div>`).join("") : `<p class="hint">No differences in the text.</p>`;
       return;
     }
     T.innerHTML = `<span>Every save and every new file is a version</span><span class="sp"></span><button class="ghost" data-vact="source">Source</button>`;
@@ -643,13 +766,13 @@ function panel() {
   T.innerHTML = `<button class="ghost" id="fOpen" aria-pressed="${S.filter === "open"}">Open</button><button class="ghost" id="fAll" aria-pressed="${S.filter === "all"}">All</button><span class="sp"></span><span id="saved">${esc(S.savedMsg || "")}</span>`;
   $("#fOpen").onclick = () => { S.filter = "open"; render(); }; $("#fAll").onclick = () => { S.filter = "all"; render(); };
   const shown = (S.order || []).map(id => S.comments.find(c => c.id === id)).filter(c => c && (S.filter === "all" || c.status !== "resolved"));
-  if (!shown.length) { L.innerHTML = `<p class="hint">${S.comments.length ? "Every comment is resolved. Switch to <b>All</b> to see them." : "Select any text in the document to comment.<br><kbd>P</kbd> pins a comment on a chart, image or blank space.<br><kbd>E</kbd> edits the text directly. <kbd>J</kbd>/<kbd>K</kbd> step through comments."}</p>`; return; }
+  if (!shown.length) { L.innerHTML = `<p class="hint">${S.comments.length ? "Every comment is resolved. Switch to <b>All</b> to see them." : "Point at any part and click <b>Comment on…</b>, or select text.<br><kbd>P</kbd> pins a comment on a spot.<br><kbd>E</kbd> edits the text directly. <kbd>J</kbd>/<kbd>K</kbd> step through comments."}</p>`; return; }
   L.innerHTML = shown.map(c => {
     const i = S.order.indexOf(c.id) + 1, Lc = D && locate(c), ag = S.changelog[c.id];
     const badges = [!Lc ? `<span class="badge orphan">Can't find its place</span>` : Lc.moved ? `<span class="badge changed">Moved</span>` : Lc.changed ? `<span class="badge changed">Changed since this comment</span>` : "",
       ag ? `<span class="badge agent">Agent: ${esc(ag.status)}${ag.note ? " · " + esc(ag.note) : ""}</span>` : ""].join("");
     return `<div class="card k-${c.kind}${c.status === "resolved" ? " resolved" : ""}${c.id === S.active ? " active" : ""}" data-id="${c.id}">
-      <div class="top"><span class="num">${i}</span><span class="tag">${KINDS[c.kind]}</span><span>· ${esc(c.author)}</span><span style="margin-left:auto">${when(c.ts)}</span></div>
+      <div class="top"><span class="num">${i}</span><span class="tag">${KINDS[c.kind]}</span><span>· ${esc(c.author)}</span>${c.id === S.active ? `<span style="margin-left:auto">${when(c.ts)}</span>` : ""}</div>
       <p class="where">${esc(where(c))}</p>
       ${c.kind === "change" && c.replace != null ? `<div class="sugg"><del>${esc(c.anchor.quote || "")}</del> <ins>${esc(c.replace)}</ins></div>` : c.anchor.quote ? `<div class="quote">${esc(c.anchor.quote)}</div>` : ""}
       ${c.body ? `<div class="body">${esc(c.body)}</div>` : ""}${badges}
@@ -658,6 +781,59 @@ function panel() {
     </div>`;
   }).join("");
 }
+
+const cmpWhere = c => { const el = c.id && D?.querySelector(`[data-cm-bid="${CSS.escape(c.id)}"]`); if (!el) return ""; const sl = el.closest("[data-cm-sn]"), u = unitOf(el);
+  return (sl ? "Slide " + sl.getAttribute("data-cm-sn") : u ? u.title.slice(0, 32) : "") + " · " + partName(el); };
+const thumbKey = () => (S.doc?.key || "") + ":" + cur().n + ":" + S.units.length + ":" + D.documentElement.clientWidth;
+let thumbBase = "", thumbBaseKey = "";
+function thumbSrc(n) {
+  const k = thumbKey();
+  if (thumbBaseKey !== k) {
+    const root = D.documentElement.cloneNode(true); $$("#rr-layer,#cm-pages", root).forEach(x => x.remove());
+    root.classList.remove("cm-pages", "cm-present"); $$(".cm-hover,.cm-flag", root).forEach(x => x.classList.remove("cm-hover", "cm-flag"));
+    thumbBase = "<!DOCTYPE html>" + root.outerHTML; thumbBaseKey = k; if (thumbBase.length > 1.5e6) thumbBase = "";
+  }
+  if (!thumbBase) return "";
+  const [w, h] = (S.sizes || [])[n - 1] || [1280, 720];
+  return thumbBase.replace(/<\/head>/i, `<style>html,body{margin:0!important;padding:0!important;overflow:hidden!important;background:transparent!important;width:${w}px!important;height:${h}px!important;min-height:0!important}
+body>:not([data-cm-sn]):not([data-cm-wrap]){display:none!important}
+[data-cm-wrap]{position:static!important;transform:none!important;overflow:visible!important;width:auto!important;height:auto!important;inset:auto!important;display:block!important}
+[data-cm-sn]:not([data-cm-sn="${n}"]){display:none!important}
+[data-cm-sn="${n}"]{position:relative!important;inset:auto!important;visibility:visible!important;opacity:1!important;transform:none!important;margin:0!important;width:${w}px!important;height:${h}px!important;min-height:0!important;zoom:1!important;box-shadow:none!important}</style></head>`);
+}
+function curSlide() { const vh = D.documentElement.clientHeight, i = S.units.findIndex(u => u.el.getBoundingClientRect().bottom > vh * 0.45); return i < 0 ? S.units.length - 1 : i; }
+function navCount() { if (!S.deck || !S.units.length) return; const t = `${curSlide() + 1} / ${S.units.length}`, n = $("#navN"); if (n.textContent !== t) n.textContent = t; }
+function goPage(d) { if (!D || !S.deck) return; const i = Math.max(0, Math.min(S.units.length - 1, curSlide() + d)); S.units[i].el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+$("#navPrev").onclick = () => goPage(-1); $("#navNext").onclick = () => goPage(1);
+// Point at a block, click the chip to comment on all of it (selection still comments on a quote).
+let hovEl = null, hovT;
+function onHover(e) {
+  showBar();
+  if (S.editing || S.presenting || S.pin || e.buttons || $("#composer").style.display === "block" || $("#bubble").style.display === "block") return hideHover();
+  if (e.target.closest?.("#rr-layer")) return;
+  const el = bidOf(e.target); if (!el || el === D.body) return hideHover();
+  if (el === hovEl) return; hideHover(); hovEl = el; el.classList.add("cm-hover");
+  const r = el.getBoundingClientRect(), fr = F.getBoundingClientRect(), chip = $("#hoverChip"), part = partName(el);
+  chip.textContent = "Comment on " + (part === "slide" ? "this slide" : part === "block" ? "this" : part);
+  chip.style.display = "block"; const cw = chip.offsetWidth;
+  chip.style.left = Math.max(fr.left + 4, Math.min(fr.right - cw - 4, fr.left + r.right - cw)) + "px";
+  chip.style.top = Math.max(fr.top + 4, fr.top + r.top - 30) + "px";
+}
+function hideHover(later) { clearTimeout(hovT); if (later) { hovT = setTimeout(hideHover, 350); return; } if (hovEl) hovEl.classList.remove("cm-hover"); hovEl = null; $("#hoverChip").style.display = "none"; }
+$("#hoverChip").onmouseenter = () => clearTimeout(hovT);
+$("#hoverChip").onmouseleave = () => hideHover(true);
+$("#hoverChip").onclick = () => { if (!hovEl) return; const el = hovEl, b = $("#hoverChip").getBoundingClientRect(); hideHover(); S.draft = { anchor: anchorFor(el, {}) }; openComposer(b.left, b.bottom); };
+function showVerdict() { const b = $("#verdict"); b.className = S.verdict ? "v-" + S.verdict : ""; b.querySelector("span").textContent = VERDICTS[S.verdict] || "Verdict"; }
+function setVerdict(v) { S.verdict = v; showVerdict(); persist(); $$(".pop").forEach(p => p.classList.remove("open")); }
+$("#verdict").onclick = e => { e.stopPropagation(); $("#verdictPop").classList.toggle("open"); };
+$("#verdictPop").onclick = e => { const b = e.target.closest("[data-v]"); if (b) setVerdict(b.dataset.v); };
+$("#moreBtn").onclick = e => { e.stopPropagation(); $("#morePop").classList.toggle("open"); };
+$("#morePop").onclick = e => { const m = e.target.closest("[data-m]")?.dataset.m; if (!m) return; $("#morePop").classList.remove("open"); if (!D && m !== "open") return toast("Open a document first");
+  if (m === "pin") togglePin(true); if (m === "edit") startEdit(); if (m === "present") startPresent(); if (m === "open") { S.merging = false; $("#file").click(); } if (VERDICTS[m]) setVerdict(m); };
+let barT; function showBar() { if (!S.presenting) return; document.body.classList.add("bar-on"); clearTimeout(barT); barT = setTimeout(() => document.body.classList.remove("bar-on"), 2200); }
+document.addEventListener("mousemove", showBar);
+const small = () => matchMedia("(max-width:860px)").matches;
+function toastUndo(m, undo) { const t = $("#toast"); t.innerHTML = esc(m) + '<button id="undoBtn">Undo</button>'; t.classList.add("on", "act"); $("#undoBtn").onclick = () => { undo(); t.classList.remove("on", "act"); }; clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on", "act"), 5000); }
 
 /* ---------- comments ---------- */
 function openComposer(x, y) {
@@ -679,6 +855,7 @@ function saveNote() {
 function closeComposer() { $("#composer").style.display = "none"; S.draft = null; }
 function hideBubble() { $("#bubble").style.display = "none"; }
 function focusNote(id, scroll = true) {
+  if (small()) document.body.classList.add("sheet");
   S.active = id; S.tab = "notes"; tabs(); render();
   const c = S.comments.find(c => c.id === id), L = c && locate(c);
   if (L && scroll) (quoteRange(L.el, c.anchor)?.startContainer.parentElement || L.el).scrollIntoView({ block: "center", behavior: "smooth" });
@@ -695,8 +872,10 @@ function startEdit() {
 function endEdit() { S.editing = false; document.body.classList.remove("editing"); $("#editBtn").setAttribute("aria-pressed", false); if (D?.body) D.body.removeAttribute("contenteditable"); }
 function serialize() {
   const root = D.documentElement.cloneNode(true);
-  $$("#rr-layer,#cm-style,base[data-cm]", root).forEach(n => n.remove());
-  root.classList.remove("cm-present"); if (!root.getAttribute("class")) root.removeAttribute("class");
+  $$("#rr-layer,#cm-style,#cm-pages,base[data-cm]", root).forEach(n => n.remove());
+  root.classList.remove("cm-present", "cm-pages", "cm-fluid");
+  $$("[data-cm-css]", root).forEach(st => { st.textContent = S.cssOrig[+st.getAttribute("data-cm-css")] ?? st.textContent; st.removeAttribute("data-cm-css"); });
+  $$("[data-cm-style]", root).forEach(e => { e.setAttribute("style", e.getAttribute("data-cm-style")); e.removeAttribute("data-cm-style"); }); if (!root.getAttribute("class")) root.removeAttribute("class");
   const seen = new Set();
   $$("[data-cm-bid],[data-cm-id],[data-rr-id]", root).forEach(el => {
     if (el.tagName === "BODY") return;
@@ -706,8 +885,8 @@ function serialize() {
     seen.add(id); el.setAttribute(attr, id);
   });
   $$("[data-cm-cls]", root).forEach(el => { const c = el.getAttribute("data-cm-cls"); c ? el.setAttribute("class", c) : el.removeAttribute("class"); el.removeAttribute("data-cm-cls"); });
-  $$("[data-cm-bid],[data-cm-sn],[contenteditable],.cm-flag,.cm-d-changed,.cm-d-added,.cm-on", root).forEach(el => {
-    ["data-cm-bid", "data-cm-sn", "contenteditable"].forEach(a => el.removeAttribute(a)); el.classList.remove("cm-flag", "cm-d-changed", "cm-d-added", "cm-on"); if (el.getAttribute("class") === "") el.removeAttribute("class"); });
+  $$("[data-cm-bid],[data-cm-sn],[data-cm-wrap],[contenteditable],.cm-hover,.cm-flag,.cm-d-changed,.cm-d-added,.cm-on", root).forEach(el => {
+    ["data-cm-bid", "data-cm-sn", "data-cm-wrap", "contenteditable"].forEach(a => el.removeAttribute(a)); el.classList.remove("cm-flag", "cm-d-changed", "cm-d-added", "cm-on", "cm-hover"); if (el.getAttribute("class") === "") el.removeAttribute("class"); });
   const body = root.querySelector("body"), head = root.querySelector("head");
   if (body) { body.removeAttribute("data-cm-bid"); (S.doc.scripts || []).forEach(s => body.insertAdjacentHTML("beforeend", s)); }
   if (head) (S.doc.headScripts || []).forEach(s => head.insertAdjacentHTML("beforeend", s));
@@ -746,6 +925,7 @@ $("#srcBtn").onclick = editSource;
 function compareWith(n) {
   const from = S.versions.find(v => v.n === n); if (!from) return;
   S.compare = { from: n, changes: diffVersions(from, cur()) }; markCompare(); S.tab = "versions"; tabs(); panel();
+  const first = S.compare.changes.find(c => c.kind !== "removed"), fel = first && D?.querySelector(`[data-cm-bid="${CSS.escape(first.id)}"]`); fel?.scrollIntoView({ block: "center", behavior: "smooth" });
   setBanner(`Showing what changed since v${n}`, "Done", endCompare);
 }
 function markCompare() {
@@ -758,15 +938,16 @@ function setBanner(text, btn, fn) { const b = $("#banner"); b.classList.toggle("
 
 /* ---------- present ---------- */
 function startPresent() {
-  if (!D) return; exitModes(); S.presenting = true; document.body.classList.add("presenting"); if (S.deck) D.documentElement.classList.add("cm-present");
+  if (!D) return; exitModes(); S.presenting = true; document.body.classList.add("presenting"); layoutPages(); if (S.deck) D.documentElement.classList.add("cm-present");
   try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
+  hideHover(); showBar();
   if (S.deck) { const vh = D.documentElement.clientHeight; let i = S.units.findIndex(u => u.el.getBoundingClientRect().bottom > vh * 0.45); goSlide(i < 0 ? 0 : i); }
   else { $("#pCount").textContent = S.doc.title; }
   render();
 }
 function stopPresent() {
   if (!S.presenting) return; S.presenting = false; document.body.classList.remove("presenting");
-  if (D) { D.documentElement.classList.remove("cm-present"); S.units.forEach(u => { u.el.classList.remove("cm-on"); u.el.style.transform = u.el.dataset.cmTf || ""; delete u.el.dataset.cmTf; }); S.units[S.slide]?.el.scrollIntoView({ block: "start" }); }
+  if (D) { D.documentElement.classList.remove("cm-present"); S.units.forEach(u => { u.el.classList.remove("cm-on"); u.el.style.transform = u.el.dataset.cmTf || ""; delete u.el.dataset.cmTf; }); layoutPages(); S.units[S.slide]?.el.scrollIntoView({ block: "start" }); }
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   render();
 }
@@ -786,7 +967,7 @@ function fitSlide() {
 $("#presentBtn").onclick = startPresent; $("#pExit").onclick = stopPresent;
 $("#pPrev").onclick = () => goSlide(S.slide - 1); $("#pNext").onclick = () => goSlide(S.slide + 1);
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && S.presenting) stopPresent(); });
-function exitModes() { closeComposer(); hideBubble(); togglePin(false, true); if (S.editing) discardEdits(); stopPresent(); }
+function exitModes() { hideHover(); closeComposer(); hideBubble(); togglePin(false, true); if (S.editing) discardEdits(); stopPresent(); }
 
 /* ---------- persistence, merge, export ---------- */
 let saveT;
@@ -808,7 +989,7 @@ function mergeReview(r, name, quiet) {
   theirs.forEach(v => { if (!have.has(hash(v.source))) { S.versions.push({ ...v }); have.add(hash(v.source)); vAdded++; } });
   if (vAdded) { S.versions.sort((a, b) => a.ts - b.ts); S.versions.forEach((v, i) => v.n = i + 1); }
   Object.entries(r.marks || {}).forEach(([k, v]) => { if (!S.marks[k]) S.marks[k] = v; });
-  if (!S.verdict && r.verdict) S.verdict = r.verdict; $("#verdict").value = S.verdict;
+  if (!S.verdict && r.verdict) S.verdict = r.verdict; showVerdict();
   if (!quiet) { if (vAdded) showCurrent(); else render(); toast(`Merged ${added} new comment${added === 1 ? "" : "s"}${vAdded ? ` and ${vAdded} version${vAdded === 1 ? "" : "s"}` : ""} from ${name}`); }
 }
 function brief() {
@@ -831,7 +1012,7 @@ function brief() {
   const marked = S.units.filter(u => S.marks[u.id]);
   if (marked.length) { ln.push(`## ${unit} verdicts`, ""); marked.forEach(u => ln.push(`- ${unit} ${u.n} (${u.title.slice(0, 50)}): ${S.marks[u.id] === "ok" ? "✓ good" : "✗ needs work"} · \`${u.id}\``)); ln.push(""); }
   const fmt = (c, i) => {
-    const out = [`### ${i}. ${KINDS[c.kind]} · ${where(c)} · comment \`${c.id}\``, ""];
+    const out = [`### ${i}. ${KINDS[c.kind]} · ${where(c)} · block \`${c.anchor.bid}\` · comment \`${c.id}\``, ""];
     if (c.anchor.quote) out.push(`> ${norm(c.anchor.quote)}`, "");
     if (c.anchor.pt) out.push(`Pinned at ${Math.round(c.anchor.pt.x * 100)}% across, ${Math.round(c.anchor.pt.y * 100)}% down the block.`, "");
     if (c.kind === "change" && c.replace != null) out.push(`Replace with: “${c.replace}”`, "");
@@ -859,7 +1040,7 @@ function share(act) {
   if (act === "json") download(base() + ".comments.json", JSON.stringify(bundle(), null, 2), "application/json");
   if (act === "merge") { S.merging = true; $("#file").click(); }
   if (act === "open") { S.merging = false; $("#file").click(); }
-  if (act === "clear" && twice("clear", "Choose Clear again to delete every comment on this document")) { S.comments = []; S.marks = {}; S.verdict = ""; $("#verdict").value = ""; render(); }
+  if (act === "clear" && twice("clear", "Choose Clear again to delete every comment on this document")) { S.comments = []; S.marks = {}; S.verdict = ""; showVerdict(); render(); }
 }
 function showDlg(title, text, fname, opt = {}) {
   $("#dlgTitle").textContent = title; $("#dlgSub").textContent = opt.sub || ""; $("#dlgText").value = text; $("#dlgText").readOnly = !opt.edit;
@@ -869,7 +1050,7 @@ async function copy(text) { try { await navigator.clipboard.writeText(text); } c
 $("#dlgApply").onclick = () => { const v = cur(), src = $("#dlgText").value; $("#dlg").close(); if (src === v.source) return toast("No changes to save"); newVersion(src, v.fmt, `Source edited by ${meOr()}`); };
 
 /* ---------- ui wiring ---------- */
-let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2800); }
+let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.remove("act"); t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on", "act"), 2800); }
 function tabs() { $$(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === S.tab)); }
 function togglePin(v = !S.pin, quiet) { if (v && (!D || S.editing)) return; S.pin = v; $("#pinBtn").setAttribute("aria-pressed", v); document.body.classList.toggle("pin", v); if (v) { hideBubble(); closeComposer(); } }
 function readFile(f) { const r = new FileReader(); r.onload = () => { const m = S.merging; S.merging = false; if (m) { const t = String(r.result); const p = payloadOf(t); try { mergeReview(p || JSON.parse(t), f.name); } catch { toast("That file has no comments in it"); } } else ingest(String(r.result), f.name); }; r.readAsText(f); }
@@ -880,17 +1061,16 @@ $("#file").onchange = e => { const f = e.target.files[0]; if (f) readFile(f); e.
 $("#openBtn").onclick = $("#openBtn2").onclick = () => { S.merging = false; $("#file").click(); };
 $("#sampleBtn").onclick = () => openDoc(SAMPLE, "sample", "html");
 $("#pinBtn").onclick = () => togglePin();
-$("#verdict").onchange = e => { S.verdict = e.target.value; persist(); };
 $("#shareBtn").onclick = e => { e.stopPropagation(); $("#shareMenu").classList.toggle("open"); };
 $("#shareMenu").onclick = e => { const b = e.target.closest("button"); if (b) share(b.dataset.act); };
 document.addEventListener("click", e => { if (!e.target.closest(".rel")) $$(".pop").forEach(p => p.classList.remove("open")); });
 $("#bubble").onclick = () => { const b = $("#bubble").getBoundingClientRect(); openComposer(b.left, b.bottom); };
 $("#kinds").onclick = e => { const b = e.target.closest("button"); if (b) setKind(b.dataset.k); };
 $("#cSave").onclick = saveNote; $("#cCancel").onclick = closeComposer;
-$("#composer").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) saveNote(); if (e.key === "Escape") closeComposer(); });
+$("#composer").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey || (!e.shiftKey && e.target.matches("#cBody,#cReplace")))) { e.preventDefault(); saveNote(); } if (e.key === "Escape") closeComposer(); });
 $("#dlgCopy").onclick = () => copy($("#dlgText").value); $("#dlgClose").onclick = () => $("#dlg").close();
 $("#dlgDl").onclick = () => download($("#dlg").dataset.fname, $("#dlgText").value, "text/plain");
-$$(".tabs button").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; tabs(); panel(); });
+$$(".tabs button").forEach(b => b.onclick = () => { const bc = document.body.classList; if (small()) bc.toggle("sheet", !(bc.contains("sheet") && S.tab === b.dataset.tab)); S.tab = b.dataset.tab; tabs(); panel(); });
 $("#list").addEventListener("click", e => {
   const row = e.target.closest("[data-unit]");
   if (row) { const u = S.units.find(u => u.id === row.dataset.unit), m = e.target.closest("[data-mark]"); if (m) { if (S.marks[u.id] === m.dataset.mark) delete S.marks[u.id]; else S.marks[u.id] = m.dataset.mark; render(); } else u.el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
@@ -898,8 +1078,8 @@ $("#list").addEventListener("click", e => {
   if (va === "cmp") return compareWith(+vrow.dataset.v); if (va === "restore") return restore(+vrow.dataset.v);
   const ch = e.target.closest("[data-chg]"); if (ch) { const c = S.compare.changes[+ch.dataset.chg], el = c.id && D.querySelector(`[data-cm-bid="${CSS.escape(c.id)}"]`); if (el && c.kind !== "removed") el.scrollIntoView({ behavior: "smooth", block: "center" }); else toast("That block is gone from the current version"); return; }
   const card = e.target.closest(".card"); if (!card) return; const c = S.comments.find(c => c.id === card.dataset.id), act = e.target.closest("[data-act]")?.dataset.act;
-  if (act === "resolve") { c.status = c.status === "resolved" ? "open" : "resolved"; c.updated = Date.now(); render(); return; }
-  if (act === "del") { if (twice("del" + c.id, "Click ✕ again to delete this comment")) { S.comments = S.comments.filter(x => x !== c); S.active = null; render(); } return; }
+  if (act === "resolve") { const prev = c.status; c.status = prev === "resolved" ? "open" : "resolved"; c.updated = Date.now(); render(); if (c.status === "resolved") toastUndo("Resolved", () => { c.status = prev; c.updated = Date.now(); render(); }); return; }
+  if (act === "del") { const i = S.comments.indexOf(c); S.comments.splice(i, 1); S.active = null; render(); toastUndo("Comment deleted", () => { S.comments.splice(i, 0, c); render(); }); return; }
   if (e.target.matches("input")) return; focusNote(c.id);
 });
 $("#tools").addEventListener("click", e => { const a = e.target.closest("[data-vact]")?.dataset.vact; if (a === "endcmp") endCompare(); if (a === "source") editSource(); });
@@ -918,11 +1098,7 @@ function onKey(e) {
   if (!D) return;
   if (k === "c" && $("#bubble").style.display === "block") { e.preventDefault(); $("#bubble").click(); }
   if (k === "p") togglePin(); if (k === "e") { e.preventDefault(); startEdit(); } if (k === "f") startPresent(); if (k === "j") step(1); if (k === "k") step(-1);
-  if (S.deck && ["arrowright", "arrowdown", "pagedown", " ", "arrowleft", "arrowup", "pageup"].includes(k)) {
-    e.preventDefault(); const fwd = ["arrowright", "arrowdown", "pagedown", " "].includes(k), vh = D.documentElement.clientHeight;
-    const i = S.units.findIndex(u => u.el.getBoundingClientRect().bottom > vh * 0.45);
-    S.units[Math.max(0, Math.min(S.units.length - 1, (i < 0 ? 0 : i) + (fwd ? 1 : -1)))].el.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  if (S.deck && ["arrowright", "arrowdown", "pagedown", " ", "arrowleft", "arrowup", "pageup"].includes(k)) { e.preventDefault(); goPage(["arrowright", "arrowdown", "pagedown", " "].includes(k) ? 1 : -1); }
 }
 document.addEventListener("keydown", onKey);
 document.addEventListener("paste", e => { if (S.doc || e.target.closest("input,textarea,[contenteditable]")) return; const t = e.clipboardData.getData("text"); if (t.trim()) ingest(t, "pasted"); });

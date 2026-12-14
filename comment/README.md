@@ -12,6 +12,7 @@
 
 | Do this | How |
 |---|---|
+| Comment on a part | Point at it and click **Comment on title** (or bullet, chart, slide) |
 | Comment on text | Select it, then **+ Comment** (or <kbd>C</kbd>) |
 | Comment anywhere (a chart, an image, blank space) | **Pin** (<kbd>P</kbd>), then click the spot |
 | Suggest exact words | Pick **Change** in the comment box and type the replacement |
@@ -19,6 +20,7 @@
 | Edit the text directly | **Edit** (<kbd>E</kbd>): type on the page, bold/italic/headings/lists, or edit the Markdown/HTML **Source**. Save makes a new version |
 | See what changed | **Versions** → **Compare**: changed blocks are marked on the page and listed with a word diff. **Restore** any version |
 | Sign off | ✓ or ✗ each slide or section, and set a verdict |
+| Move through a deck | Each slide is a 16:9 page; ‹ 3 / 12 › bottom right, arrow keys, or the thumbnails in **Slides** |
 | Present | **Present** (<kbd>F</kbd>): full screen, one slide at a time, arrow keys |
 | Step through comments | <kbd>J</kbd> / <kbd>K</kbd> |
 
@@ -32,13 +34,13 @@
 
 ## Agents
 
-[`SKILL.md`](./SKILL.md) teaches a coding agent to write files Comment reads perfectly (stable `data-cm-id` on every block, so comments survive revisions) and to answer each comment in a changelog that Comment shows on the comment itself. Install it like any skill:
+[`SKILL.md`](./SKILL.md) teaches an agent to make slide decks and pages that Comment reads perfectly: fixed 1920 x 1080 slides with action titles, one exhibit and a source each, stable `data-cm-id` on every block so comments survive revisions. It also teaches the agent to apply what comes back and answer each comment in a changelog that Comment shows on the comment itself. Install it like any skill:
 
 ```bash
 cp -R comment ~/.claude/skills/
 ```
 
-Decks made with [frontend-slides](https://github.com/zarazhangrui/frontend-slides) open as they are.
+Decks made with [frontend-slides](https://github.com/zarazhangrui/frontend-slides) open as they are, fixed-stage or full-screen.
 
 ## How it works
 
