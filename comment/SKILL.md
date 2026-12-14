@@ -18,7 +18,7 @@ description: Use when making a slide deck, HTML page or report that a person wil
 ## Make a deck
 
 ### Shape of the file
-Every slide is a fixed **1920 x 1080** `<section class="slide" data-cm-slide data-cm-id="s-…">`, laid out in px at that size and never reflowed for phones. Comment shows each slide as a 16:9 page and scales it; present mode fits it to the screen. Decks made by [frontend-slides](https://github.com/zarazhangrui/frontend-slides) (fixed stage or 100vh sections) also open: add the `data-cm-*` attributes.
+Every slide is a fixed **1920 x 1080** `<section class="slide" data-cm-slide data-cm-id="s-…">`, laid out in px at that size and never reflowed for phones. No `vh` or `vw` type: px only, so the slide looks the same everywhere. Nothing sits outside the slide box. Comment shows each slide as a 16:9 page and scales it; present mode fits it to the screen. Decks made by [frontend-slides](https://github.com/zarazhangrui/frontend-slides) (fixed stage or 100vh sections) also open: add the `data-cm-*` attributes.
 
 ```html
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -49,22 +49,24 @@ An optional script may scale slides to the window (`zoom = innerWidth / 1920`) a
 - **Density.** Speaker-led: one idea, big type, few words. Reading-first (sent ahead, reviewed offline, the usual case for Comment): each slide stands alone, with a full exhibit and a so-what. Pick one; split slides instead of shrinking.
 
 ### Every content slide
-- **Action title** that states the finding a reader could mark true or false, with a number or a name. One accent phrase. Two lines at most.
+- **Action title** that states the finding a reader could mark true or false, with a number or a name. Sentence case, no full stop, one accent phrase, two lines at most.
 - **One exhibit** that proves it, readable before the text: a chart, table, diagram or picture. Numbers that compare or trend are a chart, labelled on the marks. Text in boxes is the last resort.
 - **A so-what** line (what follows) and a **source** line on every data slide. Never invent a number: write `[PLACEHOLDER: what is needed]`. Mark illustrative data as illustrative.
 - **One focus**: one dark or accent element reads first; everything else is quieter. Accent colours only for the point and real signals.
+- **Vary the structure**: neighbouring slides use different layouts, so the deck has rhythm.
 
 ### Look
-- **Type at 1920 x 1080:** titles 60 to 72px, body 32 to 40px, labels 24px. Nothing under 24px. At most 4 sizes on a slide. Cut words before shrinking type.
+- **Type at 1920 x 1080:** titles 60 to 72px, body 32 to 40px, labels 24px. Nothing under 24px. At most 4 sizes on a slide.
+- **Word budgets are limits**: about 12 words in a title, 40 in a slide's body text. When it does not fit, cut or split the slide. Never shrink type or eat the margins.
 - **Palette** as CSS variables on `:root`; no raw colours in the slides. Commit to one look for the whole deck; a distinctive font pairing beats a default one.
 - **Space:** fill the slide with intent; no half-empty slides, nothing crammed. Keep a 90px+ margin and leave the bottom band for so-what and source.
 - **Charts** are inline SVG with `role="img"` and an `aria-label` stating the data. Draw to scale: bars from zero, honest areas.
 - **Slide types to reach for:** title, agenda, statement (one big line), chart, comparison (2 or 3 columns), process (3 to 5 steps), table, quote, team, ask, closing. Covers and section dividers may carry one image.
-- No motion needed. If you animate, the final frame must read on its own, because Comment and print show it.
+- No motion needed. If you animate, the final frame must read on its own, because Comment and print show it. The title and source never move.
 
 ### Check before handing over
 - Titles read top to bottom tell the argument; every content slide has title, exhibit, so-what and (for data) a source.
-- Open it in a browser at 1280 x 720: no text overflows a slide or a card, nothing overlaps, nothing under 24px at full size.
+- Open every slide at full size: no text overflows a slide or a card, nothing overlaps, nothing under 24px, no hollow cards or leftovers from a template.
 - `grep -o 'data-cm-id="[^"]*"' deck.html | sort | uniq -d` prints nothing.
 - Open it in `comment.html`: every slide is one page, the Slides tab lists real titles.
 
